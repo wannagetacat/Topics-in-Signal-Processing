@@ -15,7 +15,7 @@ import numpy as np  # noqa: E402
 from fewstep import paths  # noqa: E402
 from fewstep.runlog import read_json, write_json  # noqa: E402
 
-REPORTED_STAGES = ["C", "E", "C3M", "D", "R"]
+REPORTED_STAGES = ["C", "E", "C3M", "D", "R", "RV1", "RV1b"]
 
 
 def collect():
@@ -101,7 +101,7 @@ def main():
                                       "rel_improvement_mean": float(np.mean([p["rel_improvement"] for p in ps]))})
     write_csv(paths.RESULTS / "paired_summary_stageC.csv", out["paired_summary"])
     out["stage_C_summary"] = summ
-    out["large_n"] = [r for r in rows if r["stage"] in ("D", "R")]
+    out["large_n"] = [r for r in rows if r["stage"] in ("D", "R", "RV1", "RV1b")]
     # ---- budget ----
     led = list(csv.DictReader(open(paths.RESULTS / "budget_ledger.csv")))
     by_stage = {}

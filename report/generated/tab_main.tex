@@ -1,12 +1,12 @@
 \begin{tabular}{llrrrrrr}\toprule
 Solver & Grid & FID-5k & $\Delta$ vs G2 & Prec. & Rec. & MSE$\times$10$^3$ & FID-50k \\\midrule
 DDIM & G1 unif.-$t$ & 21.38$\pm$0.22 & -4.28$\pm$0.31 & 0.600 & 0.521 & 21.42 & -- \\
-DDIM & G2 unif.-$\lambda$ & 25.66$\pm$0.44 & -- & 0.639 & 0.515 & 32.19 & -- \\
-DDIM & G3 calibrated & 19.01$\pm$0.19 & -6.65$\pm$0.33 & 0.653 & 0.551 & 34.50 & -- \\
+DDIM & G2 unif.-$\lambda$ & 25.66$\pm$0.44 & -- & 0.639 & 0.515 & 32.19 & 20.98 \\
+DDIM & G3 calibrated & 19.01$\pm$0.19 & -6.65$\pm$0.33 & 0.653 & 0.551 & 34.50 & 14.33 \\
 DDIM & reverse-weight (abl.) & 18.66$\pm$0.14 & -7.00$\pm$0.33 & 0.647 & 0.555 & 31.30 & -- \\
 \midrule
 2M & G1 unif.-$t$ & 12.90$\pm$0.08 & +1.05$\pm$0.18 & 0.647 & 0.567 & 5.20 & -- \\
-2M & G2 unif.-$\lambda$ & 11.84$\pm$0.20 & -- & 0.679 & 0.595 & 4.52 & -- \\
-2M & G3 calibrated & 9.78$\pm$0.10 & -2.06$\pm$0.14 & 0.680 & 0.616 & 7.70 & -- \\
-\midrule 3M (sample.sh) & G2 unif.-$\lambda$ & 9.94$\pm$0.01 & -- & 0.686 & 0.612 & 4.57 & -- \\
+2M & G2 unif.-$\lambda$ & 11.84$\pm$0.20 & -- & 0.679 & 0.595 & 4.52 & 7.03 \\
+2M & G3 calibrated & 9.78$\pm$0.10 & -2.06$\pm$0.14 & 0.680 & 0.616 & 7.70 & 5.06 \\
+\midrule 3M (sample.sh) & G2 unif.-$\lambda$ & 10.04$\pm$0.18 & -- & 0.685 & 0.616 & 4.57 & -- \\
 \bottomrule\end{tabular}

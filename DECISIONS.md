@@ -74,3 +74,30 @@ Chronological log of protocol and implementation decisions (KST). Each entry: de
   The paper does not state the FID implementation / reference statistics; we use the official repo's stats. The
   DPM-Solver++ paper has no CIFAR-10 table; the sample.sh 3M configuration therefore has no published number (we only
   report our measurement). Details: `results/reproduction_target.json`.
+
+## After Stage C/D (2026-12-03 ~01:50 KST)
+
+- **D18. Extra reproduction stage RV1 (added after seeing a result, clearly labelled).** Stage D gave DDIM/uniform-λ
+  10 NFE FID-50k = 20.98 vs. 16.69 in DPM-Solver Table 6 (gap +4.3), while the exact-code-path DDIM-quadratic row matched
+  (13.44 vs 13.58). Upstream git history shows that the paper-era implementation (initial commit `8575f52`, 2022-08-07)
+  did **not** use the discrete α schedule: it treated the DDPM as the continuous linear VP-SDE (β₀=0.1, β₁=20) and fed
+  the network `time_input_type='2'` (t_in = 999·t), i.e. the paper's "Type-2". To test whether this implementation
+  difference explains the gap, `third_party/dpm_solver_v1_8575f52/dpm_solver_v1.py` (unmodified `git show`) is run as
+  DPM-Solver-1, uniform logSNR, ε=1e-3, Type-2, NFE 10 and 20, 50k samples, seed 51001 (stage `RV1`).
+  It does not change any main-matrix result or grid; it only qualifies the reproduction claim. Smoke test: 10 counted
+  calls for 10 steps, finite outputs, RMS difference to the current-code DDIM endpoints 0.005 on 8 images.
+- **D19. Git hygiene.** `runs/*/gen_stats.npz` (33 MB each) were removed from git history (`git filter-branch`); they
+  stay on disk for re-evaluation. Commit hashes before this rewrite (e.g. the protocol-freeze commit) changed; commit
+  messages and author dates are preserved.
+- **D20. CIFAR-10 source.** The canonical Toronto archive finished downloading (MD5 c58f3010…, matches the official
+  value) after the real features had been computed from the HF parquet mirror. `scripts/check_cifar_sources.py`
+  verifies that both sources contain identical training images (see results/real/cifar_source_check.json).
+- **D21. RV1 result refutes the D18 hypothesis.** Paper-era code with Type-2 gives FID-50k 24.59 at 10 NFE (further from
+  16.69 than the pinned code's 20.98). As the **last** reproduction diagnostic (declared before running, regardless of its
+  outcome), the paper-era code is run once more with its example-config default `time_input_type='1'` at 10 NFE (stage
+  `RV1b`). No further variants will be tried; remaining gaps are reported as unexplained.
+- **D22. Reproduction diagnostics closed.** RV1 (paper-era, Type-2): 24.59 / 11.75 at NFE 10 / 20; RV1b (paper-era,
+  Type-1): 20.35 at NFE 10. Neither the implementation version nor the time-input type closes the +4.3 gap to Table 6
+  (16.69) at 10 NFE. Reported as unexplained (untested possibilities: a different noise draw, undocumented settings
+  of the paper's runs, or a different FID pipeline). Because the Table-4 DDIM-quadratic rows of the same paper reproduce
+  within 0.15 with our checkpoint and FID pipeline, those two are an unlikely sole cause. No further reproduction runs.

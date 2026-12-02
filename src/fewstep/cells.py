@@ -44,6 +44,10 @@ def resolve_grid(cell, device):
         seq = quad_seq(cell.nfe)
         return None, {"name": cell.grid, "seq": seq, "sha256_16": "seq:" + "-".join(map(str, seq)),
                       "note": "DDIM generalized_steps indices; final step goes to alpha=1 (x0) inside the NFE"}
+    if cell.grid == "v1_logsnr_continuous":
+        return None, {"name": cell.grid, "sha256_16": "v1:logSNR:eps1e-3:continuous-linear-VP:type2",
+                      "note": "paper-era dpm_solver_v1 (commit 8575f52): DPM-Solver-1, uniform logSNR on the continuous "
+                              "linear VP schedule (beta 0.1..20), eps=1e-3, time_input_type='2'"}
     ts, obj = load_grid(paths.GRIDS / f"{cell.grid}_nfe{cell.nfe}.json", device)
     assert obj["sha256_16"] == grid_hash(ts)
     return ts, obj
@@ -71,6 +75,10 @@ def stage_cells(name):
         cells = [Cell("R", "ddim_quad_official", "official_quad_discrete", 10, 51001, 50000),
                  Cell("R", "ddim_quad_official", "official_quad_discrete", 20, 51001, 50000),
                  Cell("R", "ddim", "uniform_logsnr", 20, 51001, 50000)]
+    elif name == "RV1":  # EXTRA reproduction (added after Stage D showed a +4.3 gap to Tab. 6): paper-era code
+        cells = [Cell("RV1", "ddim_v1_type2", "v1_logsnr_continuous", n, 51001, 50000) for n in (10, 20)]
+    elif name == "RV1b":  # last reproduction diagnostic (D21): paper-era code, Type-1 time input
+        cells = [Cell("RV1b", "ddim_v1_type1", "v1_logsnr_continuous", 10, 51001, 50000)]
     elif name == "T":  # pipeline/resume smoke test only (not reported)
         cells = [Cell("T", "ddim", "uniform_logsnr", 5, 41001, 1500),
                  Cell("T", "ddim_quad_official", "official_quad_discrete", 10, 41001, 1000)]

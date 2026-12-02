@@ -9,10 +9,12 @@ from . import paths
 
 
 def load_cifar10_train():
-    """Prefer the canonical Toronto archive if fully downloaded and verified; else the HF parquet mirror
-    (uoft-cs/cifar10). Returns (uint8 [50000,32,32,3], int labels, source string)."""
+    """Use the HF parquet mirror (uoft-cs/cifar10) -- the source used for all reported real features; its image ORDER
+    defines the fixed precision/recall subset. The canonical Toronto archive holds the identical multiset of
+    (image, label) pairs in a different order (scripts/check_cifar_sources.py) and is only a fallback.
+    Returns (uint8 [50000,32,32,3], int labels, source string)."""
     tgz = paths.ROOT / "data" / "cifar10" / "cifar-10-python.tar.gz"
-    if tgz.exists():
+    if not paths.CIFAR_PARQUET.exists() and tgz.exists():
         import hashlib
         md5 = hashlib.md5(tgz.read_bytes()).hexdigest()
         if md5 == "c58f30108f718f92721af3b95e74349a":

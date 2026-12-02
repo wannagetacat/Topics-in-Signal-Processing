@@ -124,6 +124,7 @@ def fig2(summary):
         ax.plot(lam, [r["global_rms"] for r in d["rows"]], color=COL["uniform_t"], lw=1.4, ls="--",
                 label="its endpoint effect")
     ax.set_yscale("log")
+    ax.set_ylim(3e-8, 3e-2)  # free the lower band for the legend
     ax.yaxis.set_major_locator(matplotlib.ticker.LogLocator(base=10, numticks=6))
     ax.set_xlabel("$\\lambda$ (noise $\\rightarrow$ data)")
     ax.set_ylabel("RMS (pixels in [-1,1])")
@@ -171,8 +172,8 @@ def fig2(summary):
     plt.close(fig)
 
 
-def fig3(k=6):
-    """Fixed ids 0..k-1 of seed 41001 (pre-specified), rows = solver x grid, column blocks = NFE."""
+def fig3(k=4):
+    """Fixed ids 0..k-1 of seed 41001 (pre-specified: the first k of the fixed ids 0-15), rows = solver x grid, column blocks = NFE."""
     rows = [(s, g) for s in ["ddim", "dpmpp2m"] for g in ["uniform_t", "uniform_logsnr", "calibrated_error"]]
     gap = 4
     H = len(rows) * 32 + (len(rows) - 1) * 1 + gap

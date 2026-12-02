@@ -17,8 +17,13 @@ lecture excerpts and official code snapshot in `references/`.
   metrics, bookkeeping, plotting, table generation).
 - Experiments: designed the implementation details within the hand-off protocol (decisions logged in `DECISIONS.md`),
   ran all GPU jobs, monitored and fixed one incident (CPU-bound FID computation, see `STATUS.md`).
-- Writing: drafted the proposal, the 4-page report, the README, these documents and the Korean summary. Every number
-  in the report is generated from result files by `scripts/make_tables.py`, not typed by hand.
+- Writing: drafted the proposal, the 4-page report, the README, these documents and the Korean summary. The experimental
+  numbers in the report and its tables are generated from result files by `scripts/make_tables.py` (`\val{...}`
+  macros). A few fixed constants are typed in the LaTeX and were checked against the result/decision files: protocol
+  parameters (M=64, floor 0.2, 128/256 images, seeds), the 7×10⁻⁶ DDIM equivalence, the 8% TF32 pixel change, the 35.7M
+  parameter count, the "within 0.15" in the abstract, and the λ thresholds of the amplification ranges.
+- Post-hoc analysis: after Stage D showed a reproduction gap, the tool proposed and ran the extra paper-era code runs
+  `RV1`/`RV1b` (DECISIONS D18, D21, D22). They are labelled as post hoc in the report.
 - Literature: extracted the reproduction targets from the DPM-Solver paper PDF (`references/papers/`, Tables 4 and 6)
   and bibliographic data from arXiv/PMLR pages. Wording about related work (AYS, EDM) is based on abstracts. The
   full AYS paper was **not** read by the tool.

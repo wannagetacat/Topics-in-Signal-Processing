@@ -11,4 +11,5 @@ if [ ! -d third_party/dpm-solver ]; then
 fi
 git -C third_party/dpm-solver checkout -q 52bc3fbcd5de56d60917b826b15d2b69460fc2fa
 git -C third_party/dpm-solver rev-parse HEAD
+mkdir -p third_party/dpm_solver_v1_8575f52 && git -C third_party/dpm-solver show 8575f52:dpm_solver_pytorch.py > third_party/dpm_solver_v1_8575f52/dpm_solver_v1.py
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"

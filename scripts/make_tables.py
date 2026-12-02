@@ -17,8 +17,10 @@ from fewstep import paths  # noqa: E402
 GEN = paths.ROOT / "report" / "generated"
 GN = {"uniform_t": "G1 unif.-$t$", "uniform_logsnr": "G2 unif.-$\\lambda$", "calibrated_error": "G3 calibrated",
       "reverse_weight": "reverse-weight (abl.)"}
-SHORT = {"uniform_t": "unit", "uniform_logsnr": "unilam", "calibrated_error": "cal", "reverse_weight": "rev"}
-SV = {"ddim": "ddim", "dpmpp2m": "twom", "dpmpp3m_official": "threem"}
+SHORT = {"uniform_t": "unit", "uniform_logsnr": "unilam", "calibrated_error": "cal", "reverse_weight": "rev",
+         "official_quad_discrete": "quad", "v1_logsnr_continuous": "vonelam"}
+SV = {"ddim": "ddim", "dpmpp2m": "twom", "dpmpp3m_official": "threem", "ddim_quad_official": "ddimquad",
+      "ddim_v1_type2": "ddimvone", "ddim_v1_type1": "ddimvonet"}
 M = {}
 
 
@@ -57,12 +59,12 @@ def main():
         put(key + "-dfidsd", p["delta_fid_sd"] or 0, "{:.2f}")
         put(key + "-rel", 100 * p["rel_improvement_mean"], "{:.1f}")
         put(key + "-samesign", "all 3 seeds" if p["all_seeds_same_sign"] else "mixed signs")
-    large = {(r["stage"], r["solver"], r["grid"], int(r["nfe"])): r for r in allr if r["stage"] in ("D", "R")}
+    large = {(r["stage"], r["solver"], r["grid"], int(r["nfe"])): r for r in allr if r["stage"] in ("D", "R", "RV1", "RV1b")}
     for (st, s, g, n), r in large.items():
-        sv = SV.get(s, "ddimquad")
-        put(f"{st}-{sv}-{SHORT.get(g, 'quad')}-{n}-fid", float(r["fid"]), "{:.2f}")
-        put(f"{st}-{sv}-{SHORT.get(g, 'quad')}-{n}-prec", float(r["precision_k3"]), "{:.3f}")
-        put(f"{st}-{sv}-{SHORT.get(g, 'quad')}-{n}-rec", float(r["recall_k3"]), "{:.3f}")
+        k = f"{st}-{SV[s]}-{SHORT[g]}-{n}"
+        put(k + "-fid", float(r["fid"]), "{:.2f}")
+        put(k + "-prec", float(r["precision_k3"]), "{:.3f}")
+        put(k + "-rec", float(r["recall_k3"]), "{:.3f}")
     # misc
     put("real-fid-check", real["fid_ours_train50k_vs_official_stats"], "{:.1e}")
     put("real-fid5k-floor", real["fid5k_real_subset_vs_official"], "{:.2f}")
@@ -90,6 +92,11 @@ def main():
         put("amp-first", amp[0], "{:.1f}")
         put("amp-last", amp[-2], "{:.2f}")
         put("glob-peak-lambda", lam[int(np.argmax(glob))], "{:.2f}")
+        noisy, clean = amp[lam < -1.4], amp[lam > 0]
+        put("amp-noisy-min", noisy.min(), "{:.0f}")
+        put("amp-noisy-max", noisy.max(), "{:.0f}")
+        put("amp-clean-min", clean.min(), "{:.1f}")
+        put("amp-clean-max", clean.max(), "{:.1f}")
     # throughput at 10 NFE (Stage C, batch 500, fp32)
     for s in ["ddim", "dpmpp2m"]:
         ips = [float(r["images_per_s"]) for r in allr if r["stage"] == "C" and r["solver"] == s and int(r["nfe"]) == 10]
@@ -104,9 +111,15 @@ def main():
     rows = [
         ("DDIM, quadratic steps (Tab.~4)", 10, "13.58", f("R-ddimquad-quad-10-fid"), "exact code path"),
         ("DDIM, quadratic steps (Tab.~4)", 20, "6.94", f("R-ddimquad-quad-20-fid"), "exact code path"),
-        ("DPM-Solver-1, unif.-$\\lambda$ (Tab.~6)", 10, "16.69", f("D-ddim-unilam-10-fid"), "Type-1 vs Type-2 time map"),
-        ("DPM-Solver-1, unif.-$\\lambda$ (Tab.~6)", 20, "8.90", f("R-ddim-unilam-20-fid"), "Type-1 vs Type-2 time map"),
+        ("DPM-Solver-1, unif.-$\\lambda$ (Tab.~6), pinned code", 10, "16.69", f("D-ddim-unilam-10-fid"), "discrete $\\alpha$, Type-1-like"),
+        ("DPM-Solver-1, unif.-$\\lambda$ (Tab.~6), pinned code", 20, "8.90", f("R-ddim-unilam-20-fid"), "discrete $\\alpha$, Type-1-like"),
+        ("\\quad same, paper-era code (\\texttt{8575f52})", 10, "16.69", f("RV1-ddimvone-vonelam-10-fid"), "contin.\\ VP, Type-2"),
+        ("\\quad same, paper-era code (\\texttt{8575f52})", 20, "8.90", f("RV1-ddimvone-vonelam-20-fid"), "contin.\\ VP, Type-2"),
+        ("\\quad same, paper-era code (\\texttt{8575f52})", 10, "16.69", f("RV1b-ddimvonet-vonelam-10-fid"), "contin.\\ VP, Type-1"),
     ]
+    for tag, (_, _, p, o, _) in zip(["quad10", "quad20", "lam10", "lam20", "vtwo10", "vtwo20", "vone10"], rows):
+        if o != "--":
+            put(f"repro-gap-{tag}", float(o) - float(p), "{:+.2f}")
     with open(GEN / "tab_repro.tex", "w") as fo:
         fo.write("\\begin{tabular}{lrrrrl}\\toprule\n"
                  "Setting (\\citet{lu2022dpmsolver}) & NFE & paper & ours & gap & setting match \\\\\\midrule\n")

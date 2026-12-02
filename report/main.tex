@@ -2,7 +2,7 @@
 \usepackage[preprint]{style/neurips_2026}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \usepackage{booktabs}
 \usepackage{amsmath,amssymb}
@@ -10,178 +10,173 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{caption}
-\captionsetup{font=small,labelfont=bf,skip=3pt}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\floatsep}{6pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{3pt}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
 \input{generated/macros}
 
-\title{Few-Step Diffusion Sampling on CIFAR-10:\\A Calibration-Based Study of Error-Aware Timestep Allocation}
-\author{Anonymous author (name and student ID not provided)\\
-Course mini-project, Track C (fast sampling). Code: see the accompanying repository README.}
+\title{Few-Step Diffusion Sampling on CIFAR-10: A Calibration-Based Study of Error-Aware Timestep Allocation}
+\author{Anonymous author (name and student ID not provided)}
 
 \begin{document}
 \maketitle
-\vspace{-1.8em}
+\vspace{-2.0em}
 \begin{abstract}
-We reproduce few-step deterministic sampling of the public CIFAR-10 DDPM with the official DPM-Solver code and test a
-simple extension: a fixed time grid whose point density follows the \emph{measured local step-doubling error of DDIM} on
-128 separate calibration trajectories, with no extra network calls at inference. At an equal, counted number of U-Net
-calls (NFE $\in\{5,10,20\}$, 3 noise seeds $\times$ 5k samples), the calibrated grid has the lowest FID-5k in all six
-solver/NFE settings, for DDIM and for DPM-Solver++(2M) (e.g.\ 10 NFE: DDIM \val{ddim-unilam-10-fid}$\to$\val{ddim-cal-10-fid},
-2M \val{twom-unilam-10-fid}$\to$\val{twom-cal-10-fid} vs.\ uniform-$\lambda$). The same ordering holds at FID-50k. The
-gain is \emph{not} explained by the heuristic, however. The calibrated grid moves samples \emph{further} from a 256-step
-ODE teacher, and a pre-registered ablation with the error weights reversed is as good. Our DDIM FID-50k is within
-0.2--0.5 of the published DPM-Solver numbers.
+We reproduce few-step deterministic sampling of the public CIFAR-10 DDPM with the official DPM-Solver code and test one
+extension: a fixed time grid whose point density follows the \emph{measured local step-doubling error of DDIM} on 128
+separate calibration trajectories, with no extra network calls at sampling time. At an equal, counted number of U-Net calls
+(NFE $\in\{5,10,20\}$; 3 noise seeds $\times$ 5k samples) the calibrated grid gives the lowest FID-5k in all six
+solver/NFE settings, for DDIM and for DPM-Solver++(2M). At 10 NFE: DDIM \val{ddim-unilam-10-fid}$\to$\val{ddim-cal-10-fid},
+2M \val{twom-unilam-10-fid}$\to$\val{twom-cal-10-fid} vs.\ uniform-$\lambda$, and FID-50k agrees. The gain is
+\emph{not} explained by the heuristic. The calibrated grid moves samples \emph{further} from a 256-step ODE teacher, and a
+pre-registered reverse-weight ablation is as good. Reproduction is partial: the paper's DDIM rows match within
+0.15 FID-50k, but its DPM-Solver-1/uniform-$\lambda$ row does not (\val{repro-gap-lam10} at 10 NFE), even with the
+paper-era code.
 \end{abstract}
 
 \section{Introduction and question}
-Deterministic samplers integrate the probability-flow ODE of a diffusion model \cite{song2021sde,song2021ddim}. With
-5--20 network evaluations (NFE), quality depends on the solver order \cite{lu2022dpmsolver,lu2022dpmsolverpp} and on
-\emph{where} the few time points are placed. Common choices are uniform in $t$ \cite{song2021ddim}, uniform in the
-half-log-SNR $\lambda_t=\log\alpha_t-\log\sigma_t$ \cite{lu2022dpmsolver}, polynomial schedules \cite{karras2022edm},
-and optimised, solver-specific schedules such as Align Your Steps (AYS) \cite{sabour2024ays}. Optimising the schedule is
-therefore not new. We do \emph{not} reproduce AYS's objective, and our grid is not optimal in any sense. We ask a narrow,
-budgeted question: \textbf{at a fixed U-Net call budget, does a fixed grid built from a cheap local-error measurement of
-DDIM beat the standard grids, does it transfer to DPM-Solver++(2M), and is it worth its calibration cost?}
-Hypotheses (fixed before evaluation): \textbf{H1} solver and grid change FID at equal NFE, and 2M beats DDIM at low NFE.
-\textbf{H2} the calibrated grid competes with uniform-$t$ / uniform-$\lambda$ at 5/10 NFE. \textbf{H3} DDIM-calibrated
-gains need not transfer to 2M, and lower local/teacher error need not mean lower FID.
+Deterministic samplers integrate the probability-flow ODE of a diffusion model \citep{song2021sde,song2021ddim}. With
+5--20 network evaluations (NFE), quality depends on the solver \citep{lu2022dpmsolver,lu2022dpmsolverpp} and on \emph{where}
+the few time points are placed. Common choices are uniform in $t$ \citep{song2021ddim}, uniform in half-log-SNR
+$\lambda_t=\log\alpha_t-\log\sigma_t$ \citep{lu2022dpmsolver}, polynomial schedules \citep{karras2022edm}, and optimised,
+solver-specific schedules such as Align Your Steps \citep{sabour2024ays}. Schedule optimisation is therefore not new, and we
+neither reproduce AYS nor claim optimality. We ask a narrow, budgeted question: \textbf{at a fixed U-Net call budget, does a
+fixed grid built from a cheap local-error measurement of DDIM beat the standard grids, does it transfer to
+DPM-Solver++(2M), and is it worth its calibration cost?} Hypotheses (fixed before evaluation): \textbf{H1} solver and grid
+change FID at equal NFE, and 2M beats DDIM at low NFE. \textbf{H2} the calibrated grid competes with uniform-$t$ and
+uniform-$\lambda$ at 5/10 NFE. \textbf{H3} DDIM-calibrated gains need not transfer to 2M, and lower local or teacher error
+need not mean lower FID.
 
 \section{Setup}
-\textbf{Model and code.} We use the CIFAR-10 DDPM \cite{ho2020ddpm} EMA checkpoint (35.7M parameters,
-$\epsilon$-prediction, linear $\beta$, 1000 steps; MD5 equal to the official registry), loaded by the official DPM-Solver
-example at commit \texttt{52bc3fb}. Upstream files are unmodified. Our custom-grid sampler is a verbatim copy of the
-official multistep loop that takes the time vector as an argument, and it is \emph{bitwise} equal to the official
-\texttt{sample()} and to the official runner (24 automated tests). Solvers: \textbf{DDIM} ($\eta{=}0$) is the official
-first-order DPM-Solver. It matches the original DDIM code to $7\times10^{-6}$ (max abs).
-\textbf{DPM-Solver++(2M)} uses data prediction, a first-order warm-up step, and lower order at the final step for
-NFE$<$10. All runs integrate $t\in[10^{-3},1]$ with no extra denoising step, thresholding or guidance. NFE is the
-\emph{counted} number of U-Net calls, and every run aborts if it differs from the target. Numerics are strict FP32
-(TF32 is \val{tf32-speedup}$\times$ faster but changes 8\% of output pixels), with batch 500 on one H100 NVL.
+\textbf{Model and solvers.} We use the CIFAR-10 DDPM \citep{ho2020ddpm} EMA checkpoint (35.7M parameters, $\epsilon$-prediction,
+linear $\beta$, 1000 steps; MD5 equal to the official registry) with the official DPM-Solver example code at commit
+\texttt{52bc3fb}. Upstream files are unmodified. Our sampler is a verbatim copy of the official multistep loop that takes the
+time vector as input, and it is \emph{bitwise} equal to the official \texttt{sample()} and to the official runner (24
+tests). \textbf{DDIM} ($\eta{=}0$) is the official first-order DPM-Solver and matches the original DDIM code to
+$7{\times}10^{-6}$. \textbf{2M} is DPM-Solver++(2M) with data prediction, a first-order warm-up, and lower order at the last
+step for NFE$<$10. All runs use $t\in[10^{-3},1]$, with no extra denoising step, thresholding or guidance. NFE is the
+\emph{counted} number of U-Net calls, and a run aborts if it differs from the target. We use strict FP32 (TF32 is
+\val{tf32-speedup}$\times$ faster but changes 8\% of output pixels), batch size 500, and H100 NVL GPUs.
 
-\textbf{Grids.} G1 uniform-$t$ and G2 uniform-$\lambda$ come from the official \texttt{get\_time\_steps}.
-\textbf{G3 calibrated}: on the progress clock $\lambda(r)=(1-r)\lambda_T+r\lambda_{t_{\min}}$ we cut $r\in[0,1]$ into
-$M{=}64$ intervals. We integrate 128 calibration noises (seed 31001) with a 256-NFE 2M reference whose grid contains
-every boundary. From each reference state $x_j$ we compare one DDIM step $a$ over interval $j$ with two half steps $b$
-(midpoint in $r$, sharing the first evaluation): $e_j=\overline{(a-b)^2}$. The interval mass is
-$q_j=0.2/M+0.8\,w_j/\sum_k w_k$ with $w_j=(\sqrt{e_j}+\delta)^{1/2}$, i.e.\ $w\propto e^{1/4}$, motivated by DDIM's local
-error $\propto h^2$. Inverting the piecewise-linear CDF of $q$ at $i/N$ gives the $N{+}1$ points. The rule, exponent and
-floor were fixed in advance. \textbf{Ablation (pre-registered):} the same rule with the $w_j$ reversed in order.
-Calibration cost \val{cal-evals} U-Net image-evaluations (\val{cal-gpu-s}\,s GPU), once.
+\textbf{Grids.} G1 (uniform-$t$) and G2 (uniform-$\lambda$) come from the official \texttt{get\_time\_steps}.
+\textbf{G3 (calibrated)}: on the clock $\lambda(r)=(1-r)\lambda_T+r\lambda_{t_{\min}}$ we cut $r\in[0,1]$ into $M{=}64$
+intervals. We integrate 128 calibration noises (seed 31001) with a 256-NFE 2M reference whose grid contains every boundary.
+From each reference state we compare one DDIM step $a$ over interval $j$ with two half steps $b$ (split at the $r$-midpoint,
+sharing the first evaluation): $e_j=\overline{(a-b)^2}$. The interval mass is $q_j=0.2/M+0.8\,w_j/\sum_k w_k$ with
+$w_j=(\sqrt{e_j}+\delta)^{1/2}\propto e_j^{1/4}$, motivated by DDIM's $O(h^2)$ local error. The $N{+}1$ points are the
+$i/N$-quantiles of $q$'s piecewise-linear CDF. The rule, exponent and floor were fixed in advance. \textbf{Pre-registered
+ablation:} the same rule with the order of the $w_j$ reversed.
 
-\textbf{Evaluation.} All conditions use the \emph{same} per-image indexed initial noise (seeds 41001--3, 5k images each;
-confirmation seed 51001, 50k), so differences are paired. FID uses pytorch-fid \cite{heusel2017fid,seitzer2020pytorchfid}
-features against the official CIFAR-10-train statistics. Our pipeline reproduces those statistics from the 50k training
-images to FID \val{real-fid-check}. FID-5k is biased upward (a 5k \emph{real} subset already scores
-\val{real-fid5k-floor}) and is never ranked against FID-50k. Secondary metrics: KID \cite{binkowski2018kid},
-precision/recall ($k{=}3$, Inception features) \cite{kynkaanniemi2019pr}, and endpoint MSE to the 256-NFE teacher on 256
-fixed validation noises (seed 32001). The teacher is converged: its MSE to a 512-NFE run is \val{refconv-ratio} of the
-smallest coarse error. Error bars are $\pm$1 s.d.\ over 3 \emph{generation-noise} seeds; they do not capture finite-sample
-FID bias. The protocol was frozen (git commit) after calibration/validation and before any FID evaluation.
+\textbf{Evaluation.} Every condition uses the \emph{same} per-image initial noise (seeds 41001--3 with 5k images each;
+seed 51001 with 50k), so differences are paired. FID uses pytorch-fid \citep{heusel2017fid,seitzer2020pytorchfid} features
+against the official CIFAR-10-train statistics. Our pipeline reproduces those statistics from the 50k training images to FID
+\val{real-fid-check}. FID-5k is biased upward (a 5k \emph{real} subset scores \val{real-fid5k-floor}) and is never ranked
+against FID-50k. Secondary metrics: KID \citep{binkowski2018kid}, precision/recall ($k{=}3$, Inception features)
+\citep{kynkaanniemi2019pr}, and endpoint MSE to the 256-NFE teacher on 256 fixed validation noises (seed 32001). The teacher's
+MSE to a 512-NFE run is \val{refconv-ratio} of the smallest coarse error. Error bars are $\pm$1 s.d.\ over 3 noise seeds.
+They exclude FID's finite-sample bias. The protocol was frozen (git commit) before any FID evaluation.
 
-\section{Results}
 \begin{table}[t]
-\centering\small
-\caption{\textbf{Reproduction} (FID-50k, same checkpoint, seed 51001). ``Exact code path'': the official runner's DDIM
-(\texttt{generalized}, quadratic steps). DPM-Solver-1 rows: the paper used ``Type-2'' discrete-to-continuous time
-scaling, while the pinned code uses a Type-1-like map, so that comparison is approximate. The paper does not state its FID
-implementation or reference statistics.}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Reproduction}, FID-50k, same checkpoint, seed 51001. \citet{lu2022dpmsolver} does not state its
+FID implementation or reference statistics, and our noise draw differs. ``Pinned code'' = commit \texttt{52bc3fb};
+``paper-era'' = initial public commit \texttt{8575f52}.}
 \label{tab:repro}
 \input{generated/tab_repro}
 \end{table}
 
-\textbf{Reproduction (Table~\ref{tab:repro}).} Our DDIM numbers are within 0.2--0.5 FID of the published values, and they
-reproduce the published ordering between quadratic-$t$ and uniform-$\lambda$ DDIM. We claim agreement only at this
-level: our 50k noise draw, FID implementation and hardware differ from the paper's, so we do not claim an exact
-reproduction of absolute FID.
+\section{Results}
+\textbf{Reproduction (Table~\ref{tab:repro}).} The original DDIM code path with quadratic steps reproduces Table~4 of \citet{lu2022dpmsolver} (gaps \val{repro-gap-quad10} and \val{repro-gap-quad20} FID-50k at 10/20 NFE). This supports
+the checkpoint, the FID pipeline and the reference statistics. The DPM-Solver-1/uniform-$\lambda$ rows of Table~6 do
+\emph{not} reproduce: \val{repro-gap-lam10} at 10 NFE and \val{repro-gap-lam20} at 20 NFE. After seeing this gap we
+added three runs, labelled as post hoc, with the paper-era implementation (continuous VP schedule). They do not close it:
+\val{RV1b-ddimvonet-vonelam-10-fid} (Type-1 time input) and \val{RV1-ddimvone-vonelam-10-fid} (Type-2) at 10 NFE. We
+report the gap as unexplained. It does not affect the comparisons below, which all use one code path and paired noise.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{../figures/fig1_fid_vs_nfe.pdf}
-\caption{\textbf{FID-5k vs.\ counted NFE} (mean $\pm$ s.d.\ over 3 noise seeds, 5k samples each; the s.d.\ is mostly smaller
-than the markers). Grey $\triangledown$: reverse-weight ablation; $\star$: official \texttt{sample.sh} solver (3M).
-Right: paired per-seed $\Delta$FID to G2 (filled markers: 2M, open: DDIM). Negative means better than uniform-$\lambda$.}
+\caption{\textbf{FID-5k vs.\ counted NFE}, mean $\pm$ s.d.\ over 3 noise seeds (5k each); the s.d.\ is mostly smaller than the
+markers. Grey $\triangledown$: reverse-weight ablation. $\star$: official \texttt{sample.sh} solver (3M). Right: paired
+per-seed $\Delta$FID to G2 (filled: 2M, open: DDIM); below 0 means better than uniform-$\lambda$.}
 \label{fig:fid}
 \end{figure}
 
-\textbf{Main comparison (Fig.~\ref{fig:fid}, Table~\ref{tab:main}).} \emph{H1 holds}: at every NFE and grid, 2M beats DDIM
-(10 NFE, G2: \val{twom-unilam-10-fid} vs.\ \val{ddim-unilam-10-fid}), and the best grid differs by solver among the
-standard ones. For DDIM, uniform-$t$ beats uniform-$\lambda$ (10 NFE: $\Delta$=\val{ddim-unit-vs-unilam-10-dfid}). For 2M,
-uniform-$\lambda$ is better at 10/20 NFE, as the DPM-Solver authors recommend for CIFAR-10. \emph{H2 is exceeded}: G3 has the
-lowest FID in all six solver$\times$NFE cells. The paired difference to G2 has the same sign for all 3 seeds in every cell,
-e.g.\ DDIM $\Delta$=\val{ddim-cal-vs-unilam-10-dfid}$\pm$\val{ddim-cal-vs-unilam-10-dfidsd} and 2M
-$\Delta$=\val{twom-cal-vs-unilam-10-dfid}$\pm$\val{twom-cal-vs-unilam-10-dfidsd} at 10 NFE
-(\val{ddim-cal-vs-unilam-10-rel}\% / \val{twom-cal-vs-unilam-10-rel}\% relative). The gains shrink at 20 NFE
-(2M: $\Delta$=\val{twom-cal-vs-unilam-20-dfid}). The 50k confirmation preserves the ordering, and precision and recall both
-rise, so the gain is not a fidelity-for-diversity trade. Transfer to 2M (part of H3) therefore did \emph{not} fail.
-G3 does not, however, reach G2's 20-NFE quality at 10 NFE, so we do not claim an NFE reduction.
+\textbf{Main comparison (Fig.~\ref{fig:fid}, Table~\ref{tab:main}).} \emph{H1 holds.} 2M beats DDIM at every NFE and grid
+(10 NFE, G2: \val{twom-unilam-10-fid} vs.\ \val{ddim-unilam-10-fid}), and the better standard grid depends on the solver:
+uniform-$t$ for DDIM ($\Delta$=\val{ddim-unit-vs-unilam-10-dfid} at 10 NFE) but uniform-$\lambda$ for 2M at 10/20 NFE.
+\emph{H2 is exceeded.} G3 has the lowest FID in all six solver$\times$NFE cells, and the paired difference to G2 has the same
+sign for all 3 seeds in every cell. At 10 NFE: DDIM $\Delta$=\val{ddim-cal-vs-unilam-10-dfid}$\pm$\val{ddim-cal-vs-unilam-10-dfidsd}
+(\val{ddim-cal-vs-unilam-10-rel}\%), 2M $\Delta$=\val{twom-cal-vs-unilam-10-dfid}$\pm$\val{twom-cal-vs-unilam-10-dfidsd}
+(\val{twom-cal-vs-unilam-10-rel}\%). The gains shrink at 20 NFE (2M: \val{twom-cal-vs-unilam-20-dfid}). FID-50k keeps the
+ordering (DDIM \val{D-ddim-unilam-10-fid}$\to$\val{D-ddim-cal-10-fid}, 2M \val{D-twom-unilam-10-fid}$\to$\val{D-twom-cal-10-fid}).
+Precision and recall are never lower than with G2 in any of the six cells, so this is not a
+fidelity-for-diversity trade. 2M+G3 at 10 NFE (\val{twom-cal-10-fid})
+is slightly better than the official 3M solver (\val{threem-unilam-10-fid}). The DDIM-calibrated grid therefore \emph{does} transfer to
+2M, refuting that part of H3. However, G3 at 10 NFE does not reach G2 at 20 NFE, so we do not claim an NFE reduction.
 
 \begin{table}[t]
-\centering\small
-\caption{\textbf{10 NFE}. FID-5k mean$\pm$s.d.\ (3 seeds) and paired $\Delta$ to G2; precision/recall averaged over seeds;
-endpoint MSE to the 256-NFE teacher (256 validation noises, [-1,1] scale); FID-50k on seed 51001 (Stage D).}
+\centering\small\setlength{\tabcolsep}{3.6pt}
+\caption{\textbf{10 NFE}. FID-5k mean$\pm$s.d.\ (3 seeds) and paired $\Delta$ to G2. Precision/recall averaged over seeds.
+Endpoint MSE to the 256-NFE teacher (256 validation noises, $[-1,1]$ scale). FID-50k on seed 51001.}
 \label{tab:main}
-\setlength{\tabcolsep}{4pt}
 \input{generated/tab_main}
 \end{table}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{../figures/fig2_diagnostics.pdf}
-\caption{\textbf{Why does G3 help?} (a) Calibration defect per $r$-interval (green) and, post hoc, the actual one-step
-DDIM error (dotted) with its effect on the 256-NFE endpoint (dashed), 32 calibration noises. (b) Where the 10-NFE grids put
-their 11 points in $\lambda$. (c) Teacher endpoint MSE vs.\ FID-5k for all solver/grid/NFE cells.}
+\caption{\textbf{Why does G3 help?} (a) Calibration defect per $r$-interval (green); post hoc, the actual one-step DDIM error
+(dotted) and its effect on the 256-NFE endpoint (dashed); 32 calibration noises. (b) The 11 points of each 10-NFE grid in
+$\lambda$. (c) Teacher endpoint MSE vs.\ FID-5k for all solver/grid/NFE cells (filled: 2M, open: DDIM).}
 \label{fig:diag}
 \end{figure}
 
 \section{Diagnostics: the heuristic is not the reason}
-\textbf{Local error $\neq$ global error $\neq$ FID.} The measured defect peaks at mid-noise ($\lambda\approx$
-\val{defect-peak-lambda}) and is \val{defect-ratio}$\times$ smaller at the ends, so G3 concentrates points in the middle
-and spends few at both ends (Fig.~\ref{fig:diag}b). Yet G3 has the \emph{largest} teacher MSE of the three grids at 5/10 NFE
-for both solvers (Table~\ref{tab:main}; Fig.~\ref{fig:diag}c). Within a fixed grid, MSE and FID fall together as NFE
-grows, but across grids at equal NFE their orderings disagree. So G3 does not solve the ODE more accurately; it ends
-somewhere that FID prefers. Propagating the actual local DDIM error of each interval to the endpoint (Fig.~\ref{fig:diag}a,
-post hoc, not used for any grid) shows the amplification is strongly non-uniform: errors made near the noise end grow by
-\val{amp-first}$\times$, while errors near the data end shrink. A local defect therefore ranks intervals differently
-from their global effect. This supports H3: lower local or teacher error is neither necessary nor sufficient for lower FID.
+\textbf{Local error $\neq$ global error $\neq$ FID.} The defect peaks at mid-noise ($\lambda\approx$\val{defect-peak-lambda})
+and is \val{defect-ratio}$\times$ smaller at the ends, so G3 is dense in the middle and sparse at both ends
+(Fig.~\ref{fig:diag}b). Yet G3 has the \emph{largest} teacher MSE of the three grids at 5 and 10 NFE for both solvers
+(Table~\ref{tab:main}, Fig.~\ref{fig:diag}c). Within a grid, MSE and FID fall together as NFE grows, but across grids at equal
+NFE they rank differently. G3 does not solve the ODE more accurately; it ends where FID scores better. Propagating each
+interval's actual DDIM error to the endpoint (post hoc; not used for any grid) shows why the local defect is a poor guide:
+errors made at $\lambda<-1.4$ are amplified \val{amp-noisy-min}--\val{amp-noisy-max}$\times$, while errors at $\lambda>0$
+are amplified only \val{amp-clean-min}--\val{amp-clean-max}$\times$. The global effect therefore peaks at $\lambda\approx$\val{glob-peak-lambda}, not at the
+defect peak.
 
-\textbf{Reverse-weight ablation.} Reversing the weights keeps the 0.2 floor and the near-symmetric, unimodal profile, so
-the 10-NFE grid moves by at most \val{rev-maxdr} in $r$. Its FID-5k (\val{ddim-rev-10-fid}$\pm$\val{ddim-rev-10-fidsd}) is
-no worse than G3. The ablation cannot isolate the \emph{position} of large errors, only show that the coarse shape
-(dense middle, sparse ends) is what matters at this resolution. A plausible, untested explanation is that G3's large last
-step acts like the final denoising jump known to lower FID on CIFAR-10 at low NFE. Calibration with 32 instead of 128
-noises changes the 10-NFE grid by $\le$\val{cal32-maxdr} in $r$, so the grid is stable.
+\textbf{Reverse-weight ablation.} Reversing the weights keeps the 0.2 floor and the near-symmetric, unimodal profile, so the
+10-NFE grid moves by at most \val{rev-maxdr} in $r$. Its FID-5k (\val{ddim-rev-10-fid}$\pm$\val{ddim-rev-10-fidsd}) is no
+worse than G3. The ablation therefore cannot isolate the \emph{position} of large errors. It shows only that the coarse shape
+(dense middle, sparse ends) is what matters at this resolution. One untested explanation: G3's large last step behaves like the
+final denoising jump that is known to lower CIFAR-10 FID at low NFE. With 32 instead of 128 calibration noises, the 10-NFE grid
+changes by $\le$\val{cal32-maxdr} in $r$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{../figures/fig3_samples.pdf}
-\caption{Fixed image ids 0--5 (chosen before running) of seed 41001, same initial noise in every cell. Columns: NFE 5/10/20.}
+\includegraphics[width=0.78\linewidth]{../figures/fig3_samples.pdf}
+\caption{Fixed image ids 0--3 (chosen before running) of seed 41001; the same initial noise in every cell.}
 \label{fig:samples}
 \end{figure}
 
-\textbf{Cost.} Calibration costs \val{cal-evals} image-evaluations (\val{cal-gpu-s}\,s, roughly the cost of a few thousand
-10-NFE samples) and is paid once. G3 adds no online calls and has the same latency as G1/G2 (\val{ddim-ms10} / \val{twom-ms10}
-ms/image at 10 NFE for DDIM/2M). Because the online time is identical, there is no time break-even point; the benefit is
-quality at equal NFE. The whole study used \val{budget-total} of the 10 budgeted device-hours (2$\times$H100 NVL),
-including the pilot, tests, an aborted run and evaluation (ledger in the repository).
+\textbf{Cost.} Calibration takes \val{cal-evals} U-Net image-evaluations (\val{cal-gpu-s}\,s on one GPU), once. G3 adds no
+calls at sampling time and has the latency of G1/G2 (\val{ddim-ms10} / \val{twom-ms10} ms per image at 10 NFE for DDIM/2M).
+Since online time is identical, there is no time break-even point; the benefit is quality at equal NFE. The whole study
+charged \val{budget-total} of the 10 budgeted device-hours, including tests, pilot, an aborted run and evaluation.
 
 \section{Limitations and conclusion}
-FID-5k is biased and 3 noise seeds cannot support strong significance claims. The 50k confirmation uses one noise seed.
-One checkpoint and one dataset are studied, the reference statistics follow the official repository, and
-precision/recall use Inception (not VGG) features. G3's advantage is real in our measurements but \emph{unexplained by its
-design rationale}: the heuristic does not reduce discretisation error, and its own ablation does not separate it from a
-generic ``mid-dense'' schedule. Absolute FID agreement with the paper is approximate (time-scaling and FID-pipeline
-differences). \textbf{Conclusion.} The official few-step results reproduce closely. A one-off, 26-second calibration yields
-a fixed grid that consistently improves FID at 5--20 NFE for both DDIM and DPM-Solver++(2M), but the improvement is not
-caused by accurately following the ODE. Grids should be judged by the target metric, not by local error.
+FID-5k is biased, and 3 noise seeds do not support strong significance claims. The 50k checks use one noise seed. We study
+one checkpoint and one dataset, and precision/recall use Inception (not VGG) features. G3's advantage is consistent in our
+measurements but \emph{unexplained by its design rationale}. The heuristic does not reduce discretisation error, and its own
+ablation does not separate it from a generic ``mid-dense'' schedule. \textbf{Conclusion.} The DDIM baselines of the paper reproduce; its
+uniform-$\lambda$ DPM-Solver-1 row does not, for reasons we could not identify. A one-off, half-minute calibration gives a fixed grid that consistently
+improves FID at 5--20 NFE for DDIM and DPM-Solver++(2M), but not because it follows the ODE more accurately. Schedules should be
+judged by the target metric, not by local error.
 
-\textbf{AI use.} An AI coding/writing assistant (Claude Code, Anthropic; exact model version not verified by the author)
-implemented the code, ran the experiments on the server, generated tables and figures from the result files, and drafted
-this text from a human-written hand-off protocol. It also chose implementation details, which are documented in
-\texttt{DECISIONS.md}. The author must check the claims, citations and the AI-use statement before submission.
+\textbf{AI use.} An AI coding/writing assistant (Claude Code, Anthropic) implemented the code, ran all experiments on the
+server, generated tables and figures from result files, and drafted this text from a human-written hand-off protocol. Its
+implementation choices are logged in \texttt{DECISIONS.md}. The author must check the claims, citations and this statement.
 
-{\small
+{\footnotesize
 \bibliographystyle{plainnat}
 \setlength{\bibsep}{0pt}
 \bibliography{references}

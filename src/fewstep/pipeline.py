@@ -18,10 +18,15 @@ VIS_IDS = list(range(16))  # fixed before any run
 
 def cell_config(cell: Cell, grid_rec, numerics):
     solver = SOLVERS[cell.solver].to_dict() if cell.solver in SOLVERS else {
-        "name": cell.solver, "algorithm": "official functions.denoising.generalized_steps (DDIM, eta=0)"}
+        "name": cell.solver, "algorithm": {
+            "ddim_quad_official": "official functions.denoising.generalized_steps (DDIM, eta=0)",
+            "ddim_v1_type2": "paper-era dpm_solver_v1 (8575f52) DPM-Solver-1, continuous linear VP, Type-2 time input",
+            "ddim_v1_type1": "paper-era dpm_solver_v1 (8575f52) DPM-Solver-1, continuous linear VP, Type-1 time input",
+        }[cell.solver]}
     return {"cell": cell.to_dict(), "solver": solver, "grid": {k: grid_rec[k] for k in grid_rec
                                                                if k in ("name", "nfe", "t", "seq", "sha256_16")},
             "t_start": 1.0, "t_end": 1e-3 if cell.grid != "official_quad_discrete" else "discrete index 0 -> x0",
+            "noise_schedule": "continuous linear VP (paper-era)" if cell.solver.startswith("ddim_v1") else "official discrete",
             "denoise_to_zero": False, "dynamic_thresholding": False, "guidance": None,
             "batch_size": BATCH, "chunk": CHUNK, "numerics": numerics,
             "noise": "fewstep.noise.indexed_noise(seed, ids) numpy PCG64(SeedSequence([seed, id//1000]))",
@@ -37,6 +42,28 @@ def _ddim_quad(sampler, x, seq):
     betas = official_betas(sampler.config, x.device)
     xs, _ = generalized_steps(x, seq, sampler.raw_fn, betas, eta=0.0)
     return xs[-1].to(x.device)
+
+
+_V1 = {}
+
+
+def _ddim_v1(sampler, x, nfe, time_input_type="2"):
+    """Paper-era DPM-Solver-1 (== DDIM) exactly as in upstream commit 8575f52 (third_party/dpm_solver_v1_8575f52)."""
+    if time_input_type not in _V1:
+        _V1[time_input_type] = _load_v1(sampler, time_input_type)
+    return _V1[time_input_type].sample(x, steps=nfe, eps=1e-3, order=1, skip_type="logSNR", adaptive_step_size=False,
+                                fast_version=False).to(x.device)
+
+
+def _load_v1(sampler, time_input_type):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "dpm_solver_v1", paths.ROOT / "third_party" / "dpm_solver_v1_8575f52" / "dpm_solver_v1.py")
+    v1 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(v1)
+    ns = v1.NoiseScheduleVP(schedule="linear")
+    fn = v1.model_wrapper(sampler.raw_fn, ns, time_input_type=time_input_type, total_N=1000, model_kwargs={})
+    return v1.DPM_Solver(fn, ns)
 
 
 def sample_cell(sampler, cell: Cell, numerics, log=print):
@@ -71,7 +98,9 @@ def sample_cell(sampler, cell: Cell, numerics, log=print):
             for b in range(0, len(ids), BATCH):
                 x = indexed_noise(cell.seed, ids[b:b + BATCH]).cuda()
                 with torch.inference_mode():
-                    if ts is None:
+                    if cell.solver in ("ddim_v1_type2", "ddim_v1_type1"):
+                        y = _ddim_v1(sampler, x, cell.nfe, cell.solver[-1])
+                    elif ts is None:
                         y = _ddim_quad(sampler, x, grid_rec["seq"])
                     else:
                         y = sampler.sample(SOLVERS[cell.solver], x, ts, requested_nfe=cell.nfe)

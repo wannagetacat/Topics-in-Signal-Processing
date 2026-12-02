@@ -1,0 +1,5 @@
+dpm_solver_v1.py = `git show 8575f520cbff05be340b09270e38d9104a5dedd8:dpm_solver_pytorch.py` from
+https://github.com/LuChengTHU/dpm-solver (initial commit, 2022-08-07; MIT licence). Unmodified.
+Paper-era implementation: continuous linear VP schedule (beta_0=0.1, beta_1=20) for the discrete DDPM and the
+Type-1/Type-2 time-input maps of DPM-Solver App. D.2. Used ONLY for the extra reproduction stage RV1.
+Re-create with: git -C third_party/dpm-solver show 8575f52:dpm_solver_pytorch.py > third_party/dpm_solver_v1_8575f52/dpm_solver_v1.py

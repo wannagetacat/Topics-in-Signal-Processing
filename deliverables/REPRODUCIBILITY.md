@@ -17,7 +17,7 @@ reproduction 51001 (50,000). Displayed images: ids 0–5 of seed 41001, fixed be
 **Sample counts.** Every FID is labelled by sample count (FID-5k or FID-50k). `scripts/aggregate.py` asserts that the
 generated count equals the configured count for every run, so a 5k run cannot be recorded as 50k.
 
-**Re-evaluation without re-sampling.** `runs/<id>/gen_stats.npz` (μ, Σ) suffices for FID. `feats.npy` (git-ignored)
+**Re-evaluation without re-sampling.** `runs/<id>/gen_stats.npz` (μ, Σ; git-ignored, kept on the server) suffices for FID. `feats.npy` (git-ignored)
 and the uint8 chunks (git-ignored) allow KID and precision/recall to be recomputed. `scripts/fid_cpu.py` recomputes FID with
 pytorch-fid's own scipy routine. Across all runs it agrees with the reported GPU-float64 value to within 1e-8 (see `fid_abs_diff_gpu_vs_scipy`
 in each `metrics.json`).
@@ -31,7 +31,16 @@ conservative bounds.
 scripts/setup_env.sh && source .venv/bin/activate && python scripts/download.py
 python scripts/run_tests.py && python scripts/real_stats.py && python scripts/pilot.py
 python scripts/calibrate.py && python scripts/validate_grids.py && python scripts/freeze_protocol.py
-for s in C E C3M D R; do python scripts/sample.py --stage $s; done
+for s in C E C3M D R RV1 RV1b; do python scripts/sample.py --stage $s; done
 python scripts/diag_propagation.py
 scripts/build_report.sh
 ```
+
+**Git history.** Large `gen_stats.npz` files were removed from history with `git filter-branch` (DECISIONS D19). Commit
+hashes changed, but messages and dates did not. The protocol-freeze commit is the one titled "Calibration, validation,
+frozen protocol (before Stage C evaluation)".
+
+**CIFAR-10 source.** The real features come from the HF parquet mirror `uoft-cs/cifar10`. Its train split equals the
+canonical Toronto archive as a multiset of (image, label) pairs (`scripts/check_cifar_sources.py`,
+`results/real/cifar_source_check.json`). The order differs, and the fixed 5k precision/recall subset is defined in the
+HF order.

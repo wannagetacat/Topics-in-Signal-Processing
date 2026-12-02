@@ -1,0 +1,43 @@
+{
+ "config_hash": "8e454759b58df2f3",
+ "cell": {
+  "stage": "RV1b",
+  "solver": "ddim_v1_type1",
+  "grid": "v1_logsnr_continuous",
+  "nfe": 10,
+  "seed": 51001,
+  "n": 50000,
+  "run_id": "RV1b_ddim_v1_type1_v1_logsnr_continuous_nfe10_s51001_n50000"
+ },
+ "solver": {
+  "name": "ddim_v1_type1",
+  "algorithm": "paper-era dpm_solver_v1 (8575f52) DPM-Solver-1, continuous linear VP, Type-1 time input"
+ },
+ "grid": {
+  "name": "v1_logsnr_continuous",
+  "sha256_16": "v1:logSNR:eps1e-3:continuous-linear-VP:type2"
+ },
+ "t_start": 1.0,
+ "t_end": 0.001,
+ "noise_schedule": "continuous linear VP (paper-era)",
+ "denoise_to_zero": false,
+ "dynamic_thresholding": false,
+ "guidance": null,
+ "batch_size": 500,
+ "chunk": 1000,
+ "numerics": {
+  "dtype_mode": "fp32",
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": false,
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": true
+ },
+ "noise": "fewstep.noise.indexed_noise(seed, ids) numpy PCG64(SeedSequence([seed, id//1000]))",
+ "image_ids": [
+  0,
+  50000
+ ],
+ "checkpoint_md5": "1fa350b952534ae442b1d5235cce5cd3",
+ "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+ "output": "uint8 via clamp((x+1)/2)*255+0.5 (official inverse_data_transform + save_image)"
+}

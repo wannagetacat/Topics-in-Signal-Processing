@@ -1,7 +1,10 @@
 \begin{tabular}{lrrrrl}\toprule
 Setting (\citet{lu2022dpmsolver}) & NFE & paper & ours & gap & setting match \\\midrule
-DDIM, quadratic steps (Tab.~4) & 10 & 13.58 & -- & -- & exact code path \\
-DDIM, quadratic steps (Tab.~4) & 20 & 6.94 & -- & -- & exact code path \\
-DPM-Solver-1, unif.-$\lambda$ (Tab.~6) & 10 & 16.69 & -- & -- & Type-1 vs Type-2 time map \\
-DPM-Solver-1, unif.-$\lambda$ (Tab.~6) & 20 & 8.90 & -- & -- & Type-1 vs Type-2 time map \\
+DDIM, quadratic steps (Tab.~4) & 10 & 13.58 & 13.43 & -0.15 & exact code path \\
+DDIM, quadratic steps (Tab.~4) & 20 & 6.94 & 6.89 & -0.05 & exact code path \\
+DPM-Solver-1, unif.-$\lambda$ (Tab.~6), pinned code & 10 & 16.69 & 20.98 & +4.29 & discrete $\alpha$, Type-1-like \\
+DPM-Solver-1, unif.-$\lambda$ (Tab.~6), pinned code & 20 & 8.90 & 9.52 & +0.62 & discrete $\alpha$, Type-1-like \\
+\quad same, paper-era code (\texttt{8575f52}) & 10 & 16.69 & 24.59 & +7.90 & contin.\ VP, Type-2 \\
+\quad same, paper-era code (\texttt{8575f52}) & 20 & 8.90 & 11.75 & +2.85 & contin.\ VP, Type-2 \\
+\quad same, paper-era code (\texttt{8575f52}) & 10 & 16.69 & 20.35 & +3.66 & contin.\ VP, Type-1 \\
 \bottomrule\end{tabular}

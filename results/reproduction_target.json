@@ -1,0 +1,36 @@
+{
+ "source": {
+  "paper": "Lu, Zhou, Bao, Chen, Li, Zhu. DPM-Solver: A Fast ODE Solver for Diffusion Probabilistic Model Sampling in Around 10 Steps. NeurIPS 2022. arXiv:2206.00927v3",
+  "pdf_sha256": "4a14cb652bb4996c6bfdd717b0bf71d6a5c92cf9e09abdc3173106213f4fd671",
+  "checked_kst": "2026-12-03",
+  "fid_samples_statement": "Sec. 5: 'For each experiment, We draw 50K samples and use the widely adopted FID score'"
+ },
+ "targets": [
+  {
+   "id": "R1",
+   "table": "Table 4 (App. E.5), CIFAR-10 (discrete-time model [Ho et al.], linear noise schedule), row 'DDIM [19] Discrete'",
+   "paper_fid50k": {"10": 13.58, "20": 6.94},
+   "paper_setting": "DDIM code of Song et al., quadratic time steps, eta=0 (deterministic DDIM), pretrained checkpoint of Ho et al. provided in the DDIM code",
+   "our_setting": "official dpm-solver runner path sample_type='generalized', skip_type='quad' (functions/denoising.generalized_steps, eta=0), same EMA checkpoint (MD5 1fa350b9...), 50k samples, seed 51001",
+   "matches": ["checkpoint (EMA, model-790000)", "sampler code path (DDIM generalized_steps, eta=0)", "quadratic index sequence", "NFE", "50k samples", "CIFAR-10 train reference"],
+   "unknown_or_mismatch": ["FID implementation and reference statistics are not stated in the paper (we use pytorch-fid + official repo stats)", "the paper's random noise samples are unknown (different 50k draw)", "GPU/precision unknown"]
+  },
+  {
+   "id": "R2",
+   "table": "Table 6 (App. E.6), CIFAR-10 (DDPM discrete-time model), DPM-Solver with Type-2 discrete, eps=1e-3, row 'DPM-Solver-1'",
+   "paper_fid50k": {"10": 16.69, "20": 8.90},
+   "paper_setting": "DPM-Solver-1 (== DDIM) with uniform lambda steps, end time 1e-3, Type-2 discrete-to-continuous scaling",
+   "our_setting": "DDIM == official DPM-Solver-1 (pinned commit), uniform-logSNR grid, t in [1e-3, 1], no denoise, 50k samples, seed 51001 (Stage D for NFE 10, Stage R for NFE 20)",
+   "matches": ["checkpoint", "solver order 1 / uniform lambda", "end time 1e-3", "no final denoise (App. D.1)", "50k samples"],
+   "unknown_or_mismatch": ["pinned code converts time as t_input=(t-1/N)*1000 with the alpha schedule interpolated at knots t=(n+1)/N, i.e. Type-1-like scaling, not the paper's Type-2 t_input=1000(N-1)t/(NT)", "FID implementation not stated"],
+   "claim_scope": "approximate / relative reproduction only"
+  },
+  {
+   "id": "R3",
+   "table": "none (DPM-Solver++ paper arXiv:2211.01095 has no CIFAR-10 FID table; official sample.sh CIFAR-10 example uses dpmsolver++ multistep order 3, logSNR, 10 steps)",
+   "paper_fid50k": null,
+   "our_setting": "official sample.sh configuration reproduced bitwise by our wrapper (test_official_runner_sample_image_matches); evaluated as FID-5k x 3 seeds (Stage C3M) for comparison with 2M",
+   "claim_scope": "code-level equivalence only; no published number to compare"
+  }
+ ]
+}

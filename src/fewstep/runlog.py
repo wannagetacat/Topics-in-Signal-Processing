@@ -111,12 +111,19 @@ def gpu_session(stage, label, num_devices=1, note="", budget=10.0, stop_explorat
         raise RuntimeError(f"exploration stopped at {used:.3f} device-hours (>= {stop_exploration_at})")
     start = now_utc()
     status = "ok"
+    import signal
+
+    def _term(signum, frame):  # make SIGTERM run the finally-clause so the ledger is written
+        raise SystemExit(f"signal {signum}")
+
+    old = signal.signal(signal.SIGTERM, _term)
     try:
         yield
     except BaseException as e:  # noqa: BLE001
         status = f"failed:{type(e).__name__}"
         raise
     finally:
+        signal.signal(signal.SIGTERM, old)
         end = now_utc()
         ledger_append(stage, label, start, end, num_devices, status, note)
 

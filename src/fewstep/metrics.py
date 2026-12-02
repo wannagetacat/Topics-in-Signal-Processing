@@ -44,6 +44,20 @@ def frechet_distance(mu1, sigma1, mu2, sigma2):
     return float(calculate_frechet_distance(mu1, sigma1, mu2, sigma2))
 
 
+@torch.inference_mode()
+def frechet_distance_gpu(mu1, sigma1, mu2, sigma2, device="cuda"):
+    """Same quantity as pytorch-fid's calculate_frechet_distance:
+    |mu1-mu2|^2 + tr(S1) + tr(S2) - 2 tr sqrt(S1 S2), with tr sqrt(S1 S2) = sum sqrt(eig(sqrt(S1) S2 sqrt(S1)))
+    (similar matrices, PSD), in float64 on the GPU. Cross-checked against the scipy sqrtm path (scripts/fid_cpu.py)."""
+    t = lambda a: torch.as_tensor(a, dtype=torch.float64, device=device)  # noqa: E731
+    m1, m2, s1, s2 = t(mu1), t(mu2), t(sigma1), t(sigma2)
+    w, v = torch.linalg.eigh((s1 + s1.T) / 2)
+    r1 = (v * w.clamp(min=0).sqrt()) @ v.T
+    ev = torch.linalg.eigvalsh(r1 @ s2 @ r1)
+    tr_covmean = ev.clamp(min=0).sqrt().sum()
+    return float((m1 - m2).pow(2).sum() + s1.trace() + s2.trace() - 2 * tr_covmean)
+
+
 def load_reference_stats(path=None):
     d = np.load(path or paths.FID_STATS)
     return d["mu"], d["sigma"]
@@ -55,23 +69,26 @@ def fid_from_feats(feats, ref=None):
     return frechet_distance(mu, s, mu_r, s_r)
 
 
-def kid(feats_g, feats_r, num_subsets=100, subset_size=1000, seed=0):
+@torch.inference_mode()
+def kid(feats_g, feats_r, num_subsets=100, subset_size=1000, seed=0, device="cuda"):
     """Unbiased MMD^2 with polynomial kernel k(x,y) = (x.y/d + 1)^3 (Binkowski et al. 2018),
-    averaged over random subsets (same estimator as torch-fidelity / clean-fid)."""
+    averaged over random subsets (same estimator as torch-fidelity / clean-fid). float64 on GPU."""
     rng = np.random.default_rng(seed)
     d = feats_g.shape[1]
     m = min(subset_size, len(feats_g), len(feats_r))
+    G = torch.as_tensor(feats_g, dtype=torch.float64, device=device)
+    Rr = torch.as_tensor(feats_r, dtype=torch.float64, device=device)
     vals = []
     for _ in range(num_subsets):
-        x = feats_g[rng.choice(len(feats_g), m, replace=False)].astype(np.float64)
-        y = feats_r[rng.choice(len(feats_r), m, replace=False)].astype(np.float64)
+        x = G[torch.as_tensor(rng.choice(len(feats_g), m, replace=False), device=device)]
+        y = Rr[torch.as_tensor(rng.choice(len(feats_r), m, replace=False), device=device)]
         kxx = (x @ x.T / d + 1) ** 3
         kyy = (y @ y.T / d + 1) ** 3
         kxy = (x @ y.T / d + 1) ** 3
-        a = (kxx.sum() - np.trace(kxx)) / (m * (m - 1))
-        b = (kyy.sum() - np.trace(kyy)) / (m * (m - 1))
+        a = (kxx.sum() - kxx.trace()) / (m * (m - 1))
+        b = (kyy.sum() - kyy.trace()) / (m * (m - 1))
         c = kxy.mean()
-        vals.append(a + b - 2 * c)
+        vals.append(float(a + b - 2 * c))
     vals = np.array(vals)
     return float(vals.mean()), float(vals.std())
 

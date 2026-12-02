@@ -9,3 +9,6 @@ entry,stage,label,start_utc,end_utc,wall_s,num_devices,device_hours,cumulative_d
 8,B,validation+refconv,2026-12-02T16:04:07+00:00,2026-12-02T16:06:04+00:00,116.5,1,0.03236,0.15241,ok,
 9,T,sample+eval shard 0/1 (2 cells),2026-12-02T16:07:36+00:00,2026-12-02T16:09:17+00:00,100.8,1,0.02801,0.18042,ok,
 10,T,sample+eval shard 0/1 (1 cells),2026-12-02T16:09:23+00:00,2026-12-02T16:10:12+00:00,48.3,1,0.01343,0.19385,ok,
+11,C,sample+eval shard 0/2 (killed: CPU Frechet contention),2026-12-02T16:11:00+00:00,2026-12-02T16:19:00+00:00,480.0,1,0.13333,0.32718,killed,"manual entry, conservative bounds 16:11-16:19 UTC; process killed by SIGTERM before ledger write"
+12,C,sample+eval shard 1/2 (killed: CPU Frechet contention),2026-12-02T16:11:00+00:00,2026-12-02T16:19:00+00:00,480.0,1,0.13333,0.46051,killed,"manual entry, conservative bounds 16:11-16:19 UTC; process killed by SIGTERM before ledger write"
+13,C,gpu-fid equivalence check,2026-12-02T16:18:37+00:00,2026-12-02T16:18:40+00:00,3.2,1,0.00090,0.46141,ok,

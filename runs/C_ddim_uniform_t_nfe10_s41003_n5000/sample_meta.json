@@ -1,0 +1,58 @@
+{
+ "chunks": {
+  "0": {
+   "n": 1000,
+   "gen_wall_s": 4.820267637260258,
+   "chunk_wall_s": 4.878558431752026,
+   "batched_calls": 20,
+   "image_evals": 10000,
+   "peak_mem_GiB": 8.486679553985596,
+   "finished": {
+    "utc": "2026-12-02T16:17:44+00:00",
+    "kst": "2026-12-03T01:17:44+09:00"
+   }
+  },
+  "1": {
+   "n": 1000,
+   "gen_wall_s": 4.86147472076118,
+   "chunk_wall_s": 4.902359152212739,
+   "batched_calls": 20,
+   "image_evals": 10000,
+   "peak_mem_GiB": 8.486679553985596,
+   "finished": {
+    "utc": "2026-12-02T16:17:49+00:00",
+    "kst": "2026-12-03T01:17:49+09:00"
+   }
+  },
+  "2": {
+   "n": 1000,
+   "gen_wall_s": 4.883347409777343,
+   "chunk_wall_s": 4.926359079778194,
+   "batched_calls": 20,
+   "image_evals": 10000,
+   "peak_mem_GiB": 8.486679553985596,
+   "finished": {
+    "utc": "2026-12-02T16:17:54+00:00",
+    "kst": "2026-12-03T01:17:54+09:00"
+   }
+  }
+ },
+ "run_id": "C_ddim_uniform_t_nfe10_s41003_n5000",
+ "status": "running",
+ "config_hash": "3857e87a575a69e7",
+ "env": {
+  "python": "3.10.12",
+  "torch": "2.5.1+cu124",
+  "cuda_runtime": "12.4",
+  "cudnn": 90100,
+  "platform": "Linux-6.8.0-1028-intel-x86_64-with-glibc2.35",
+  "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+  "code_commit": "ac3d0a831d1bf60cf6b0b0bce6d0520fda7677b5",
+  "code_dirty": true,
+  "gpu_name": "NVIDIA H100 NVL",
+  "gpu_mem_GiB": 93.1,
+  "visible_devices": "0",
+  "driver": "580.159.03"
+ },
+ "checkpoint_sha256": "751666384af5152b673fb00de447878b0d1843420a5609f9bf0a0dd38c118517"
+}

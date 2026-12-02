@@ -132,17 +132,18 @@ def evaluate_cell(cell: Cell, inception, imgs=None, force=False):
     np.savez(rd / "gen_stats.npz", mu=mu, sigma=sig)
     R = _real()
     t0 = time.perf_counter()
-    fid = metrics.frechet_distance(mu, sig, *R["ref"])
+    fid = metrics.frechet_distance_gpu(mu, sig, *R["ref"])
     t_fid = time.perf_counter() - t0
     kid_m, kid_s = metrics.kid(feats, R["feats"])
     p, r = metrics.precision_recall(R["pr"], feats[:5000], k=3)
     res = {"run_id": cell.run_id, "cell": cell.to_dict(), "n_generated": int(len(feats)),
            "fid": fid, "fid_label": f"FID-{len(feats) // 1000}k",
+           "fid_method": "float64 GPU eigh form of pytorch-fid's Frechet distance; scipy-sqrtm value added by scripts/fid_cpu.py",
            "fid_reference": "official fid_stats_cifar10_train_pytorch.npz (CIFAR-10 train 50k)",
            "evaluator": "pytorch-fid 0.3.0 InceptionV3 pool3 (pt_inception-2015-12-05), bilinear resize to 299",
            "kid": kid_m, "kid_subset_sd": kid_s, "kid_setup": "poly kernel deg3, 100 subsets x 1000, vs real train 50k feats",
            "precision_k3": p, "recall_k3": r,
            "pr_setup": "k=3, Inception pool3 features, generated ids 0-4999 vs fixed real 5k subset (seed 0)",
-           "feature_wall_s": tf.s, "frechet_cpu_s": t_fid, "evaluated_at": stamp()}
+           "feature_wall_s": tf.s, "frechet_gpu_s": t_fid, "evaluated_at": stamp()}
     write_json(mpath, res)
     return res

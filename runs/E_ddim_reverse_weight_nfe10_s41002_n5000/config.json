@@ -1,0 +1,60 @@
+{
+ "config_hash": "a47d693e31420559",
+ "cell": {
+  "stage": "E",
+  "solver": "ddim",
+  "grid": "reverse_weight",
+  "nfe": 10,
+  "seed": 41002,
+  "n": 5000,
+  "run_id": "E_ddim_reverse_weight_nfe10_s41002_n5000"
+ },
+ "solver": {
+  "name": "ddim",
+  "algorithm_type": "dpmsolver",
+  "order": 1,
+  "solver_type": "dpmsolver",
+  "lower_order_final": true,
+  "denoise_to_zero": false
+ },
+ "grid": {
+  "name": "reverse_weight",
+  "nfe": 10,
+  "t": [
+   1.0,
+   0.829693078994751,
+   0.6888855695724487,
+   0.5615423321723938,
+   0.43716204166412354,
+   0.31437715888023376,
+   0.20264674723148346,
+   0.1157885491847992,
+   0.05276891216635704,
+   0.013477770611643791,
+   0.0010000000474974513
+  ],
+  "sha256_16": "4566057f2c9d5f68"
+ },
+ "t_start": 1.0,
+ "t_end": 0.001,
+ "denoise_to_zero": false,
+ "dynamic_thresholding": false,
+ "guidance": null,
+ "batch_size": 500,
+ "chunk": 1000,
+ "numerics": {
+  "dtype_mode": "fp32",
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": false,
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": true
+ },
+ "noise": "fewstep.noise.indexed_noise(seed, ids) numpy PCG64(SeedSequence([seed, id//1000]))",
+ "image_ids": [
+  0,
+  5000
+ ],
+ "checkpoint_md5": "1fa350b952534ae442b1d5235cce5cd3",
+ "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+ "output": "uint8 via clamp((x+1)/2)*255+0.5 (official inverse_data_transform + save_image)"
+}

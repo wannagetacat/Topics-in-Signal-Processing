@@ -1,0 +1,55 @@
+{
+ "config_hash": "098a88919d1d1eaf",
+ "cell": {
+  "stage": "C",
+  "solver": "dpmpp2m",
+  "grid": "uniform_t",
+  "nfe": 5,
+  "seed": 41002,
+  "n": 5000,
+  "run_id": "C_dpmpp2m_uniform_t_nfe5_s41002_n5000"
+ },
+ "solver": {
+  "name": "dpmpp2m",
+  "algorithm_type": "dpmsolver++",
+  "order": 2,
+  "solver_type": "dpmsolver",
+  "lower_order_final": true,
+  "denoise_to_zero": false
+ },
+ "grid": {
+  "name": "uniform_t",
+  "nfe": 5,
+  "t": [
+   1.0,
+   0.8001999855041504,
+   0.6003999710083008,
+   0.40059998631477356,
+   0.20080000162124634,
+   0.0010000000474974513
+  ],
+  "sha256_16": "76794d4c8f18f255"
+ },
+ "t_start": 1.0,
+ "t_end": 0.001,
+ "denoise_to_zero": false,
+ "dynamic_thresholding": false,
+ "guidance": null,
+ "batch_size": 500,
+ "chunk": 1000,
+ "numerics": {
+  "dtype_mode": "fp32",
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": false,
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": true
+ },
+ "noise": "fewstep.noise.indexed_noise(seed, ids) numpy PCG64(SeedSequence([seed, id//1000]))",
+ "image_ids": [
+  0,
+  5000
+ ],
+ "checkpoint_md5": "1fa350b952534ae442b1d5235cce5cd3",
+ "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+ "output": "uint8 via clamp((x+1)/2)*255+0.5 (official inverse_data_transform + save_image)"
+}

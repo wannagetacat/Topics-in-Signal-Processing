@@ -1,0 +1,74 @@
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parskip}{1pt}
+
+\title{Proposal: Few-Step Diffusion Sampling on CIFAR-10:\\
+Calibration-Based Error-Aware Timestep Allocation}
+\author{Anonymous author (name and student ID not provided)}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+\small
+\paragraph{Problem and link to the course (Track C, fast sampling; L05, L08, L19).}
+Deterministic samplers solve the probability-flow ODE (L05). With 5--20 network calls the result depends on the
+solver order and on \emph{where} the few time points are placed (L08). We ask: at a fixed U-Net call budget, does a
+fixed time grid built from \emph{measured local DDIM error} on separate calibration trajectories improve sample quality
+over standard grids, does a grid calibrated for DDIM transfer to DPM-Solver++(2M), and is calibration worth its cost?
+Optimising step schedules is not new (e.g.\ Align Your Steps \cite{ays}); this is a small, budgeted test of a simple
+heuristic, not a new optimal-schedule method.
+
+\paragraph{Reproduction.} One frozen pretrained model: the CIFAR-10 DDPM EMA checkpoint (linear $\beta$, 1000 steps)
+\cite{ddpm} loaded by the official DPM-Solver code \cite{dpmsolver} at commit \texttt{52bc3fb} (MD5 verified).
+Targets with the same checkpoint in \cite{dpmsolver} (FID, 50k samples): DDIM with quadratic steps, Table~4
+(13.58 at 10 NFE, 6.94 at 20) and DPM-Solver-1 with uniform $\lambda$, Table~6 (16.69 / 8.90; the paper used a
+slightly different discrete-time conversion, so this comparison is approximate). Our wrapper is tested to be
+bitwise identical to the official sampler.
+
+\paragraph{Extension: error-aware grid.} On the normalised half-log-SNR clock $r\in[0,1]$ we cut the range into $M{=}64$
+intervals, follow 128 calibration noises (seed 31001) with a 256-NFE DPM-Solver++(2M) reference, and in each interval
+compare one DDIM step with two half steps: $e_j=\mathrm{mean}\,(a-b)^2$. Interval mass
+$q_j=0.2/M+0.8\,w_j/\sum w$ with $w_j=\sqrt{\sqrt{e_j}+\delta}$; inverting the CDF of $q$ gives the $N{+}1$ points.
+Grids are computed once and frozen before evaluation, with zero extra calls at inference time.
+\textbf{H1}: solver and grid change FID at equal NFE; 2M beats DDIM at low NFE. \textbf{H2}: the calibrated grid
+competes with uniform-$t$ and uniform-$\lambda$ at 5/10 NFE. \textbf{H3}: gains may not transfer to 2M, and lower
+local/teacher error need not mean lower FID. Pre-registered ablation: the same rule with reversed interval weights.
+
+\paragraph{Experiments and metrics.} 2 solvers (DDIM $\eta{=}0$; DPM-Solver++(2M)) $\times$ 3 grids (uniform-$t$,
+uniform-$\lambda$, calibrated) $\times$ NFE $\in\{5,10,20\}$ $\times$ 3 generation seeds (shared indexed noise for every
+condition), 5k images each, plus a 10-NFE confirmation at 50k for the four main conditions and the reproduction rows.
+NFE is the \emph{counted} number of U-Net calls (no extra denoising step, no guidance). Primary metric: FID with
+pytorch-fid features against the official CIFAR-10 train statistics (FID-5k and FID-50k reported separately and never
+ranked together). Secondary: KID, precision/recall ($k{=}3$), endpoint MSE to a 256-NFE teacher on 256 fixed
+validation noises, latency and GPU time. We report mean $\pm$ s.d.\ over seeds with paired per-seed differences, and
+make no strong significance claims from 3 seeds.
+
+\paragraph{Compute plan (from a pilot on one H100 NVL, strict FP32, batch 500).} About 200 images/s at 10 NFE (about
+2{,}000 U-Net image-evaluations/s). The full design (3.15M + 2M + 2M image-evaluations plus Inception features)
+projects to about 1.2 device-hours, or 2.3 with a 2$\times$ safety factor, within the 10-device-hour budget. A ledger
+stops new exploration at 8 device-hours.
+
+\paragraph{Risks and fallbacks.} (i) Checkpoint or stats unavailable: download and hashes already verified.
+(ii) FID-5k is biased upward and noisy: FID-5k and FID-50k are never mixed, and all conditions share the same noise.
+(iii) Calibration may not help, since a local DDIM defect ignores how errors propagate: a negative result is reported
+with a diagnosis. (iv) Budget: priority order is 10 NFE all cells $\rightarrow$ DDIM 5/20 $\rightarrow$ ablation
+$\rightarrow$ 2M 5/20 $\rightarrow$ 50k. \emph{Expected:} 2M $<$ DDIM in FID at every NFE. Whether the calibrated grid
+beats uniform-$\lambda$ is uncertain.
+
+\vspace{-0.5em}
+\begingroup\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{dpmsolver} C.~Lu et al. DPM-Solver: a fast ODE solver for diffusion probabilistic model sampling in around 10 steps. NeurIPS 2022.
+\bibitem{ddpm} J.~Ho, A.~Jain, P.~Abbeel. Denoising diffusion probabilistic models. NeurIPS 2020.
+\bibitem{ays} A.~Sabour, S.~Fidler, K.~Kreis. Align your steps: optimizing sampling schedules in diffusion models. ICML 2024.
+\end{thebibliography}
+\endgroup
+\noindent\textit{AI use:} drafted with an AI coding/writing assistant (Claude Code); the plan follows the author's hand-off document. All facts were checked against the code and papers.
+\end{document}

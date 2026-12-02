@@ -1,0 +1,90 @@
+{
+ "chunks": {
+  "0": {
+   "n": 1000,
+   "gen_wall_s": 5.286996643990278,
+   "chunk_wall_s": 5.325210135430098,
+   "batched_calls": 20,
+   "image_evals": 10000,
+   "peak_mem_GiB": 4.179551601409912,
+   "finished": {
+    "utc": "2026-12-02T16:35:02+00:00",
+    "kst": "2026-12-03T01:35:02+09:00"
+   }
+  },
+  "1": {
+   "n": 1000,
+   "gen_wall_s": 4.918229921720922,
+   "chunk_wall_s": 4.955665523186326,
+   "batched_calls": 20,
+   "image_evals": 10000,
+   "peak_mem_GiB": 4.179551601409912,
+   "finished": {
+    "utc": "2026-12-02T16:35:07+00:00",
+    "kst": "2026-12-03T01:35:07+09:00"
+   }
+  },
+  "2": {
+   "n": 1000,
+   "gen_wall_s": 4.942087443545461,
+   "chunk_wall_s": 4.978811553679407,
+   "batched_calls": 20,
+   "image_evals": 10000,
+   "peak_mem_GiB": 4.179551601409912,
+   "finished": {
+    "utc": "2026-12-02T16:35:12+00:00",
+    "kst": "2026-12-03T01:35:12+09:00"
+   }
+  },
+  "3": {
+   "n": 1000,
+   "gen_wall_s": 4.949382761493325,
+   "chunk_wall_s": 4.986431935802102,
+   "batched_calls": 20,
+   "image_evals": 10000,
+   "peak_mem_GiB": 4.179551601409912,
+   "finished": {
+    "utc": "2026-12-02T16:35:17+00:00",
+    "kst": "2026-12-03T01:35:17+09:00"
+   }
+  },
+  "4": {
+   "n": 1000,
+   "gen_wall_s": 4.95121072884649,
+   "chunk_wall_s": 4.9887139135971665,
+   "batched_calls": 20,
+   "image_evals": 10000,
+   "peak_mem_GiB": 4.179551601409912,
+   "finished": {
+    "utc": "2026-12-02T16:35:22+00:00",
+    "kst": "2026-12-03T01:35:22+09:00"
+   }
+  }
+ },
+ "run_id": "E_ddim_reverse_weight_nfe10_s41001_n5000",
+ "status": "sampled",
+ "config_hash": "85778ea8c1790101",
+ "env": {
+  "python": "3.10.12",
+  "torch": "2.5.1+cu124",
+  "cuda_runtime": "12.4",
+  "cudnn": 90100,
+  "platform": "Linux-6.8.0-1028-intel-x86_64-with-glibc2.35",
+  "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+  "code_commit": "f5af49174d858c65d71f51bafe4cf215df5c2168",
+  "code_dirty": true,
+  "gpu_name": "NVIDIA H100 NVL",
+  "gpu_mem_GiB": 93.1,
+  "visible_devices": "0",
+  "driver": "580.159.03"
+ },
+ "checkpoint_sha256": "751666384af5152b673fb00de447878b0d1843420a5609f9bf0a0dd38c118517",
+ "n_images": 5000,
+ "gen_wall_s_total": 25.047907499596477,
+ "actual_nfe_per_image": 10,
+ "image_evals_total": 50000,
+ "sampled_at": {
+  "utc": "2026-12-02T16:35:22+00:00",
+  "kst": "2026-12-03T01:35:22+09:00"
+ }
+}

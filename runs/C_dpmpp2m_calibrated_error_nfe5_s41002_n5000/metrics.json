@@ -1,0 +1,32 @@
+{
+ "run_id": "C_dpmpp2m_calibrated_error_nfe5_s41002_n5000",
+ "cell": {
+  "stage": "C",
+  "solver": "dpmpp2m",
+  "grid": "calibrated_error",
+  "nfe": 5,
+  "seed": 41002,
+  "n": 5000,
+  "run_id": "C_dpmpp2m_calibrated_error_nfe5_s41002_n5000"
+ },
+ "n_generated": 5000,
+ "fid": 28.326241706345115,
+ "fid_label": "FID-5k",
+ "fid_method": "float64 GPU eigh form of pytorch-fid's Frechet distance; scipy-sqrtm value added by scripts/fid_cpu.py",
+ "fid_reference": "official fid_stats_cifar10_train_pytorch.npz (CIFAR-10 train 50k)",
+ "evaluator": "pytorch-fid 0.3.0 InceptionV3 pool3 (pt_inception-2015-12-05), bilinear resize to 299",
+ "kid": 0.018053412293936155,
+ "kid_subset_sd": 0.0014212164067471096,
+ "kid_setup": "poly kernel deg3, 100 subsets x 1000, vs real train 50k feats",
+ "precision_k3": 0.6237999796867371,
+ "recall_k3": 0.525600016117096,
+ "pr_setup": "k=3, Inception pool3 features, generated ids 0-4999 vs fixed real 5k subset (seed 0)",
+ "feature_wall_s": 3.4797221729531884,
+ "frechet_gpu_s": 0.06757466774433851,
+ "evaluated_at": {
+  "utc": "2026-12-02T16:26:04+00:00",
+  "kst": "2026-12-03T01:26:04+09:00"
+ },
+ "fid_pytorchfid_scipy": 28.326241706337896,
+ "fid_abs_diff_gpu_vs_scipy": 7.219114195322618e-12
+}

@@ -1,0 +1,54 @@
+{
+ "config_hash": "ff09a08dab296aa8",
+ "cell": {
+  "stage": "R",
+  "solver": "ddim_quad_official",
+  "grid": "official_quad_discrete",
+  "nfe": 10,
+  "seed": 51001,
+  "n": 50000,
+  "run_id": "R_ddim_quad_official_official_quad_discrete_nfe10_s51001_n50000"
+ },
+ "solver": {
+  "name": "ddim_quad_official",
+  "algorithm": "official functions.denoising.generalized_steps (DDIM, eta=0)"
+ },
+ "grid": {
+  "name": "official_quad_discrete",
+  "seq": [
+   0,
+   9,
+   39,
+   88,
+   158,
+   246,
+   355,
+   483,
+   632,
+   800
+  ],
+  "sha256_16": "seq:0-9-39-88-158-246-355-483-632-800"
+ },
+ "t_start": 1.0,
+ "t_end": "discrete index 0 -> x0",
+ "denoise_to_zero": false,
+ "dynamic_thresholding": false,
+ "guidance": null,
+ "batch_size": 500,
+ "chunk": 1000,
+ "numerics": {
+  "dtype_mode": "fp32",
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": false,
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": true
+ },
+ "noise": "fewstep.noise.indexed_noise(seed, ids) numpy PCG64(SeedSequence([seed, id//1000]))",
+ "image_ids": [
+  0,
+  50000
+ ],
+ "checkpoint_md5": "1fa350b952534ae442b1d5235cce5cd3",
+ "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+ "output": "uint8 via clamp((x+1)/2)*255+0.5 (official inverse_data_transform + save_image)"
+}

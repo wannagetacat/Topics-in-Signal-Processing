@@ -1,0 +1,14 @@
+\begin{tabular}{lr}\toprule
+Item & value \\\midrule
+Calibration (one-off): U-Net image-evals / GPU time & 49,152 / 26.5 s \\
+Online generation, 10 NFE, DDIM / 2M (ms/image) & 4.92 / 4.93 \\
+Extra online calls of G3 vs G1/G2 & 0 \\
+Stage A (setup, tests, pilot) & 0.15 device-h \\
+Stage B (calibration, validation) & 0.04 device-h \\
+Stage C (54 cells, 5k) & 0.79 device-h \\
+Stage E + C3M & 0.03 device-h \\
+Stage D (4$\times$50k) & 0.00 device-h \\
+Reproduction rows (3$\times$50k) & 0.00 device-h \\
+Diagnostic & 0.00 device-h \\
+\midrule Total charged (2$\times$H100 NVL, ledger) & 1.01 device-h \\
+\bottomrule\end{tabular}

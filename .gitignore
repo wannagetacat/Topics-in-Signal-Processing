@@ -15,3 +15,5 @@ references/papers/*.pdf
 references/papers/*.txt
 report/build/
 *.tmp
+runs/**/gen_stats.npz
+results/real/*.npz

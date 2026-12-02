@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+assets/checkpoints/*.ckpt
+assets/checkpoints/headers_*.txt
+data/
+runs/**/images*.npz
+runs/**/chunk_*.npz
+runs/**/*.npy
+results/**/*.npy
+results/**/*.npz
+logs/
+third_party/dpm-solver/
+references/papers/*.pdf
+references/papers/*.txt
+report/build/
+*.tmp

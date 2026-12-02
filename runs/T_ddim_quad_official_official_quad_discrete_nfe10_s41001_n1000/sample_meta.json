@@ -1,0 +1,42 @@
+{
+ "chunks": {
+  "0": {
+   "n": 1000,
+   "gen_wall_s": 4.92724110558629,
+   "chunk_wall_s": 4.963807323016226,
+   "batched_calls": 20,
+   "image_evals": 10000,
+   "peak_mem_GiB": 8.486679553985596,
+   "finished": {
+    "utc": "2026-12-02T16:08:35+00:00",
+    "kst": "2026-12-03T01:08:35+09:00"
+   }
+  }
+ },
+ "run_id": "T_ddim_quad_official_official_quad_discrete_nfe10_s41001_n1000",
+ "status": "sampled",
+ "config_hash": "f8d8c6bcf6daa4f4",
+ "env": {
+  "python": "3.10.12",
+  "torch": "2.5.1+cu124",
+  "cuda_runtime": "12.4",
+  "cudnn": 90100,
+  "platform": "Linux-6.8.0-1028-intel-x86_64-with-glibc2.35",
+  "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+  "code_commit": "a81fe8dd8a1414e4fa2a78c6dc7062aba8d7f392",
+  "code_dirty": true,
+  "gpu_name": "NVIDIA H100 NVL",
+  "gpu_mem_GiB": 93.1,
+  "visible_devices": "0",
+  "driver": "580.159.03"
+ },
+ "checkpoint_sha256": "751666384af5152b673fb00de447878b0d1843420a5609f9bf0a0dd38c118517",
+ "n_images": 1000,
+ "gen_wall_s_total": 4.92724110558629,
+ "actual_nfe_per_image": 10,
+ "image_evals_total": 10000,
+ "sampled_at": {
+  "utc": "2026-12-02T16:08:35+00:00",
+  "kst": "2026-12-03T01:08:35+09:00"
+ }
+}

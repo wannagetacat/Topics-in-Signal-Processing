@@ -1,0 +1,58 @@
+{
+ "time": {
+  "utc": "2026-12-02T15:51:56+00:00",
+  "kst": "2026-12-03T00:51:56+09:00"
+ },
+ "env": {
+  "python": "3.10.12",
+  "torch": "2.5.1+cu124",
+  "cuda_runtime": "12.4",
+  "cudnn": 90100,
+  "platform": "Linux-6.8.0-1028-intel-x86_64-with-glibc2.35",
+  "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+  "code_commit": "a81fe8dd8a1414e4fa2a78c6dc7062aba8d7f392",
+  "code_dirty": true,
+  "gpu_name": "NVIDIA H100 NVL",
+  "gpu_mem_GiB": 93.1,
+  "visible_devices": "0",
+  "driver": "580.159.03"
+ },
+ "numerics": {
+  "dtype_mode": "fp32",
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": false,
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": true
+ },
+ "checkpoint": {
+  "path": "assets/checkpoints/model-790000.ckpt",
+  "sha256": "751666384af5152b673fb00de447878b0d1843420a5609f9bf0a0dd38c118517",
+  "md5": "1fa350b952534ae442b1d5235cce5cd3",
+  "md5_expected": "1fa350b952534ae442b1d5235cce5cd3",
+  "url": "https://heibox.uni-heidelberg.de/f/2e4f01e2d9ee49bab1d5/?dl=1"
+ },
+ "load_s": 0.6497757118195295,
+ "runs": {
+  "ddim": {
+   "calls": 10,
+   "image_evals": 640,
+   "wall_s": 2.0038878675550222,
+   "finite": true,
+   "min": -1.06122624874115,
+   "max": 1.0208020210266113,
+   "mean": -0.14707835018634796,
+   "std": 0.3634183704853058
+  },
+  "dpmpp2m": {
+   "calls": 10,
+   "image_evals": 640,
+   "wall_s": 0.5498049566522241,
+   "finite": true,
+   "min": -1.1014310121536255,
+   "max": 1.0889356136322021,
+   "mean": -0.10927093029022217,
+   "std": 0.502339243888855
+  }
+ },
+ "ddim_vs_2m_rmse": 0.08103282004594803
+}

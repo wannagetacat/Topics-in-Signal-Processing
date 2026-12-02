@@ -1,0 +1,443 @@
+{
+ "frozen_at": {
+  "utc": "2026-12-02T16:10:34+00:00",
+  "kst": "2026-12-03T01:10:34+09:00"
+ },
+ "statement": "Frozen after calibration (seed 31001) and validation (seed 32001, 33001); before any FID evaluation of the main matrix. Calibration rule, exponent and 0.2 floor were fixed in the handoff protocol and not tuned.",
+ "checkpoint": {
+  "md5": "1fa350b952534ae442b1d5235cce5cd3",
+  "sha256": "751666384af5152b673fb00de447878b0d1843420a5609f9bf0a0dd38c118517",
+  "url": "https://heibox.uni-heidelberg.de/f/2e4f01e2d9ee49bab1d5/?dl=1"
+ },
+ "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+ "solvers": {
+  "ddim": {
+   "name": "ddim",
+   "algorithm_type": "dpmsolver",
+   "order": 1,
+   "solver_type": "dpmsolver",
+   "lower_order_final": true,
+   "denoise_to_zero": false
+  },
+  "dpmpp2m": {
+   "name": "dpmpp2m",
+   "algorithm_type": "dpmsolver++",
+   "order": 2,
+   "solver_type": "dpmsolver",
+   "lower_order_final": true,
+   "denoise_to_zero": false
+  },
+  "dpmpp3m_official": {
+   "name": "dpmpp3m_official",
+   "algorithm_type": "dpmsolver++",
+   "order": 3,
+   "solver_type": "dpmsolver",
+   "lower_order_final": false,
+   "denoise_to_zero": false
+  }
+ },
+ "t_start": 1.0,
+ "t_end": 0.001,
+ "denoise_to_zero": false,
+ "dynamic_thresholding": false,
+ "numerics": "strict fp32 (TF32 off), cudnn.benchmark off, deterministic on",
+ "batch_size": 500,
+ "seeds": {
+  "calibration": 31001,
+  "validation": 32001,
+  "refconv": 33001,
+  "eval": [
+   41001,
+   41002,
+   41003
+  ],
+  "confirm": 51001
+ },
+ "visualisation_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "grids": {
+  "calibrated_error_cal32_nfe10": {
+   "sha256_16": "88a4a8c27a9e1934",
+   "t": [
+    1.0,
+    0.8119211792945862,
+    0.6503636837005615,
+    0.5279342532157898,
+    0.40917202830314636,
+    0.2890404164791107,
+    0.17903780937194824,
+    0.09437907487154007,
+    0.039875682443380356,
+    0.01125112920999527,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "calibrated_error_cal32_nfe20": {
+   "sha256_16": "2e6fb18097f57b23",
+   "t": [
+    1.0,
+    0.9076761603355408,
+    0.8119211792945862,
+    0.7232949733734131,
+    0.6503636837005615,
+    0.5867101550102234,
+    0.5279342532157898,
+    0.46880391240119934,
+    0.40917202830314636,
+    0.34889763593673706,
+    0.2890404164791107,
+    0.2315586507320404,
+    0.17903780937194824,
+    0.13303866982460022,
+    0.09437907487154007,
+    0.06343287974596024,
+    0.039875682443380356,
+    0.022784579545259476,
+    0.01125112920999527,
+    0.004282284062355757,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "calibrated_error_cal32_nfe5": {
+   "sha256_16": "c355ae0bcc68b7a3",
+   "t": [
+    1.0,
+    0.6503636837005615,
+    0.40917202830314636,
+    0.17903780937194824,
+    0.039875682443380356,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "calibrated_error_nfe10": {
+   "sha256_16": "4a8e4e8cd2d6eedc",
+   "t": [
+    1.0,
+    0.8139171600341797,
+    0.6534797549247742,
+    0.5278596878051758,
+    0.4117130935192108,
+    0.29233378171920776,
+    0.1814964860677719,
+    0.0956500843167305,
+    0.040661945939064026,
+    0.011416466906666756,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "calibrated_error_nfe20": {
+   "sha256_16": "b7e40a906578660a",
+   "t": [
+    1.0,
+    0.9082799553871155,
+    0.8139171600341797,
+    0.7263873219490051,
+    0.6534797549247742,
+    0.5885298252105713,
+    0.5278596878051758,
+    0.46967390179634094,
+    0.4117130935192108,
+    0.3519308865070343,
+    0.29233378171920776,
+    0.23473452031612396,
+    0.1814964860677719,
+    0.13480500876903534,
+    0.0956500843167305,
+    0.06442591547966003,
+    0.040661945939064026,
+    0.02324049361050129,
+    0.011416466906666756,
+    0.004310025367885828,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "calibrated_error_nfe5": {
+   "sha256_16": "15ceb6ea9d856530",
+   "t": [
+    1.0,
+    0.6534797549247742,
+    0.4117130935192108,
+    0.1814964860677719,
+    0.040661945939064026,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "reverse_weight_nfe10": {
+   "sha256_16": "4566057f2c9d5f68",
+   "t": [
+    1.0,
+    0.829693078994751,
+    0.6888855695724487,
+    0.5615423321723938,
+    0.43716204166412354,
+    0.31437715888023376,
+    0.20264674723148346,
+    0.1157885491847992,
+    0.05276891216635704,
+    0.013477770611643791,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "reverse_weight_nfe20": {
+   "sha256_16": "8db0da3b1d4cd521",
+   "t": [
+    1.0,
+    0.9093137383460999,
+    0.829693078994751,
+    0.7568608522415161,
+    0.6888855695724487,
+    0.6245095729827881,
+    0.5615423321723938,
+    0.49918943643569946,
+    0.43716204166412354,
+    0.37522953748703003,
+    0.31437715888023376,
+    0.2562154233455658,
+    0.20264674723148346,
+    0.1561155617237091,
+    0.1157885491847992,
+    0.08125289529561996,
+    0.05276891216635704,
+    0.030179837718605995,
+    0.013477770611643791,
+    0.004371361806988716,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "reverse_weight_nfe5": {
+   "sha256_16": "52be75ecad736692",
+   "t": [
+    1.0,
+    0.6888855695724487,
+    0.43716204166412354,
+    0.20264674723148346,
+    0.05276891216635704,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "uniform_logsnr_nfe10": {
+   "sha256_16": "c7ef8a4084544191",
+   "t": [
+    1.0,
+    0.8992948532104492,
+    0.7858185768127441,
+    0.6535935997962952,
+    0.4931204319000244,
+    0.3033160865306854,
+    0.13904662430286407,
+    0.05272610858082771,
+    0.01780463010072708,
+    0.004952913615852594,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "uniform_logsnr_nfe20": {
+   "sha256_16": "a431ebf3c8642e26",
+   "t": [
+    1.0,
+    0.9509850740432739,
+    0.8992948532104492,
+    0.8444492220878601,
+    0.7858185768127441,
+    0.7225664854049683,
+    0.6535935997962952,
+    0.5775445103645325,
+    0.4931204319000244,
+    0.40032559633255005,
+    0.3033160865306854,
+    0.2124481499195099,
+    0.13904662430286407,
+    0.08692798763513565,
+    0.05272610858082771,
+    0.031145965680480003,
+    0.01780463010072708,
+    0.009706784039735794,
+    0.004952913615852594,
+    0.002306955400854349,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "uniform_logsnr_nfe5": {
+   "sha256_16": "e1f831594de6352c",
+   "t": [
+    1.0,
+    0.7858185768127441,
+    0.4931204319000244,
+    0.13904662430286407,
+    0.01780463010072708,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "uniform_t_nfe10": {
+   "sha256_16": "c27ee0c1ab29223a",
+   "t": [
+    1.0,
+    0.9000999927520752,
+    0.8001999855041504,
+    0.7002999782562256,
+    0.6003999710083008,
+    0.5005000233650208,
+    0.40059998631477356,
+    0.30070000886917114,
+    0.20080000162124634,
+    0.10090000182390213,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "uniform_t_nfe20": {
+   "sha256_16": "344adcafc51b5062",
+   "t": [
+    1.0,
+    0.9500499963760376,
+    0.9000999927520752,
+    0.8501499891281128,
+    0.8001999855041504,
+    0.750249981880188,
+    0.7002999782562256,
+    0.6503499746322632,
+    0.6003999710083008,
+    0.5504500269889832,
+    0.5005000233650208,
+    0.45054998993873596,
+    0.40059998631477356,
+    0.35065001249313354,
+    0.30070000886917114,
+    0.25075000524520874,
+    0.20080000162124634,
+    0.15084999799728394,
+    0.10090000182390213,
+    0.05094999819993973,
+    0.0010000000474974513
+   ],
+   "checks": []
+  },
+  "uniform_t_nfe5": {
+   "sha256_16": "76794d4c8f18f255",
+   "t": [
+    1.0,
+    0.8001999855041504,
+    0.6003999710083008,
+    0.40059998631477356,
+    0.20080000162124634,
+    0.0010000000474974513
+   ],
+   "checks": []
+  }
+ },
+ "validation_all_finite": true,
+ "metric_pipeline": {
+  "fid": "pytorch-fid 0.3.0 InceptionV3 pool3 (FID weights pt_inception-2015-12-05-6726825d), uint8 -> /255 -> bilinear 299 -> [-1,1]; reference = official fid_stats_cifar10_train_pytorch.npz",
+  "kid": "poly-3 kernel, 100 subsets x 1000 vs CIFAR-10 train 50k features",
+  "precision_recall": "k=3 on Inception pool3, generated ids 0-4999 vs real 5k subset (seed 0)",
+  "endpoint_mse": "validation seed 32001, 256 images, reference DPM-Solver++(2M) 256 NFE uniform-logSNR"
+ },
+ "stages": {
+  "C": [
+   "C_ddim_uniform_t_nfe10_s41001_n5000",
+   "C_ddim_uniform_t_nfe10_s41002_n5000",
+   "C_ddim_uniform_t_nfe10_s41003_n5000",
+   "C_ddim_uniform_logsnr_nfe10_s41001_n5000",
+   "C_ddim_uniform_logsnr_nfe10_s41002_n5000",
+   "C_ddim_uniform_logsnr_nfe10_s41003_n5000",
+   "C_ddim_calibrated_error_nfe10_s41001_n5000",
+   "C_ddim_calibrated_error_nfe10_s41002_n5000",
+   "C_ddim_calibrated_error_nfe10_s41003_n5000",
+   "C_dpmpp2m_uniform_t_nfe10_s41001_n5000",
+   "C_dpmpp2m_uniform_t_nfe10_s41002_n5000",
+   "C_dpmpp2m_uniform_t_nfe10_s41003_n5000",
+   "C_dpmpp2m_uniform_logsnr_nfe10_s41001_n5000",
+   "C_dpmpp2m_uniform_logsnr_nfe10_s41002_n5000",
+   "C_dpmpp2m_uniform_logsnr_nfe10_s41003_n5000",
+   "C_dpmpp2m_calibrated_error_nfe10_s41001_n5000",
+   "C_dpmpp2m_calibrated_error_nfe10_s41002_n5000",
+   "C_dpmpp2m_calibrated_error_nfe10_s41003_n5000",
+   "C_ddim_uniform_t_nfe5_s41001_n5000",
+   "C_ddim_uniform_t_nfe5_s41002_n5000",
+   "C_ddim_uniform_t_nfe5_s41003_n5000",
+   "C_ddim_uniform_logsnr_nfe5_s41001_n5000",
+   "C_ddim_uniform_logsnr_nfe5_s41002_n5000",
+   "C_ddim_uniform_logsnr_nfe5_s41003_n5000",
+   "C_ddim_calibrated_error_nfe5_s41001_n5000",
+   "C_ddim_calibrated_error_nfe5_s41002_n5000",
+   "C_ddim_calibrated_error_nfe5_s41003_n5000",
+   "C_dpmpp2m_uniform_t_nfe5_s41001_n5000",
+   "C_dpmpp2m_uniform_t_nfe5_s41002_n5000",
+   "C_dpmpp2m_uniform_t_nfe5_s41003_n5000",
+   "C_dpmpp2m_uniform_logsnr_nfe5_s41001_n5000",
+   "C_dpmpp2m_uniform_logsnr_nfe5_s41002_n5000",
+   "C_dpmpp2m_uniform_logsnr_nfe5_s41003_n5000",
+   "C_dpmpp2m_calibrated_error_nfe5_s41001_n5000",
+   "C_dpmpp2m_calibrated_error_nfe5_s41002_n5000",
+   "C_dpmpp2m_calibrated_error_nfe5_s41003_n5000",
+   "C_ddim_uniform_t_nfe20_s41001_n5000",
+   "C_ddim_uniform_t_nfe20_s41002_n5000",
+   "C_ddim_uniform_t_nfe20_s41003_n5000",
+   "C_ddim_uniform_logsnr_nfe20_s41001_n5000",
+   "C_ddim_uniform_logsnr_nfe20_s41002_n5000",
+   "C_ddim_uniform_logsnr_nfe20_s41003_n5000",
+   "C_ddim_calibrated_error_nfe20_s41001_n5000",
+   "C_ddim_calibrated_error_nfe20_s41002_n5000",
+   "C_ddim_calibrated_error_nfe20_s41003_n5000",
+   "C_dpmpp2m_uniform_t_nfe20_s41001_n5000",
+   "C_dpmpp2m_uniform_t_nfe20_s41002_n5000",
+   "C_dpmpp2m_uniform_t_nfe20_s41003_n5000",
+   "C_dpmpp2m_uniform_logsnr_nfe20_s41001_n5000",
+   "C_dpmpp2m_uniform_logsnr_nfe20_s41002_n5000",
+   "C_dpmpp2m_uniform_logsnr_nfe20_s41003_n5000",
+   "C_dpmpp2m_calibrated_error_nfe20_s41001_n5000",
+   "C_dpmpp2m_calibrated_error_nfe20_s41002_n5000",
+   "C_dpmpp2m_calibrated_error_nfe20_s41003_n5000"
+  ],
+  "E": [
+   "E_ddim_reverse_weight_nfe10_s41001_n5000",
+   "E_ddim_reverse_weight_nfe10_s41002_n5000",
+   "E_ddim_reverse_weight_nfe10_s41003_n5000"
+  ],
+  "C3M": [
+   "C3M_dpmpp3m_official_uniform_logsnr_nfe10_s41001_n5000",
+   "C3M_dpmpp3m_official_uniform_logsnr_nfe10_s41002_n5000",
+   "C3M_dpmpp3m_official_uniform_logsnr_nfe10_s41003_n5000"
+  ],
+  "D": [
+   "D_ddim_uniform_logsnr_nfe10_s51001_n50000",
+   "D_ddim_calibrated_error_nfe10_s51001_n50000",
+   "D_dpmpp2m_uniform_logsnr_nfe10_s51001_n50000",
+   "D_dpmpp2m_calibrated_error_nfe10_s51001_n50000"
+  ],
+  "R": [
+   "R_ddim_quad_official_official_quad_discrete_nfe10_s51001_n50000",
+   "R_ddim_quad_official_official_quad_discrete_nfe20_s51001_n50000",
+   "R_ddim_uniform_logsnr_nfe20_s51001_n50000"
+  ]
+ },
+ "primary_comparison": "Stage C, NFE 10, both solvers, 3 grids, seeds 41001-3, FID-5k mean +- sd and paired differences"
+}

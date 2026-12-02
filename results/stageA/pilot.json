@@ -1,0 +1,193 @@
+{
+ "time": {
+  "utc": "2026-12-02T15:56:19+00:00",
+  "kst": "2026-12-03T00:56:19+09:00"
+ },
+ "env": {
+  "python": "3.10.12",
+  "torch": "2.5.1+cu124",
+  "cuda_runtime": "12.4",
+  "cudnn": 90100,
+  "platform": "Linux-6.8.0-1028-intel-x86_64-with-glibc2.35",
+  "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+  "code_commit": "a81fe8dd8a1414e4fa2a78c6dc7062aba8d7f392",
+  "code_dirty": true,
+  "gpu_name": "NVIDIA H100 NVL",
+  "gpu_mem_GiB": 93.1,
+  "visible_devices": "0",
+  "driver": "580.159.03"
+ },
+ "batch_sweep_fp32": [
+  {
+   "batch": 16,
+   "solver": "ddim",
+   "nfe": 10,
+   "sec_per_batch": 0.2572704383134842,
+   "images_per_s": 62.19136603834752,
+   "ms_per_image": 16.079402394592762,
+   "peak_mem_GiB": 0.29219770431518555
+  },
+  {
+   "batch": 16,
+   "solver": "dpmpp2m",
+   "nfe": 10,
+   "sec_per_batch": 0.26443723716586826,
+   "images_per_s": 60.50585073222498,
+   "ms_per_image": 16.527327322866768,
+   "peak_mem_GiB": 0.29219770431518555
+  },
+  {
+   "batch": 32,
+   "solver": "ddim",
+   "nfe": 10,
+   "sec_per_batch": 0.35203477250592363,
+   "images_per_s": 90.90011129358405,
+   "ms_per_image": 11.001086640810113,
+   "peak_mem_GiB": 2.2753825187683105
+  },
+  {
+   "batch": 32,
+   "solver": "dpmpp2m",
+   "nfe": 10,
+   "sec_per_batch": 0.36140514205720636,
+   "images_per_s": 88.54328916807377,
+   "ms_per_image": 11.2939106892877,
+   "peak_mem_GiB": 2.2753825187683105
+  },
+  {
+   "batch": 64,
+   "solver": "ddim",
+   "nfe": 10,
+   "sec_per_batch": 0.4501318969733773,
+   "images_per_s": 142.18054847996083,
+   "ms_per_image": 7.0333108902090204,
+   "peak_mem_GiB": 1.0310587882995605
+  },
+  {
+   "batch": 64,
+   "solver": "dpmpp2m",
+   "nfe": 10,
+   "sec_per_batch": 0.4574180003856459,
+   "images_per_s": 139.91578806702415,
+   "ms_per_image": 7.147156256025717,
+   "peak_mem_GiB": 1.0310587882995605
+  },
+  {
+   "batch": 128,
+   "solver": "ddim",
+   "nfe": 10,
+   "sec_per_batch": 0.672725505878528,
+   "images_per_s": 190.27076999680844,
+   "ms_per_image": 5.255668014676,
+   "peak_mem_GiB": 1.3632121086120605
+  },
+  {
+   "batch": 128,
+   "solver": "dpmpp2m",
+   "nfe": 10,
+   "sec_per_batch": 0.6780918601900339,
+   "images_per_s": 188.76498526929413,
+   "ms_per_image": 5.29759265773464,
+   "peak_mem_GiB": 1.3632121086120605
+  },
+  {
+   "batch": 250,
+   "solver": "ddim",
+   "nfe": 10,
+   "sec_per_batch": 1.2778742252849042,
+   "images_per_s": 195.6374070728769,
+   "ms_per_image": 5.111496901139617,
+   "peak_mem_GiB": 2.131481170654297
+  },
+  {
+   "batch": 250,
+   "solver": "dpmpp2m",
+   "nfe": 10,
+   "sec_per_batch": 1.2872870536521077,
+   "images_per_s": 194.20687817121717,
+   "ms_per_image": 5.149148214608431,
+   "peak_mem_GiB": 2.131481170654297
+  },
+  {
+   "batch": 500,
+   "solver": "ddim",
+   "nfe": 10,
+   "sec_per_batch": 2.4517242475412786,
+   "images_per_s": 203.9381062129752,
+   "ms_per_image": 4.903448495082557,
+   "peak_mem_GiB": 4.096528053283691
+  },
+  {
+   "batch": 500,
+   "solver": "dpmpp2m",
+   "nfe": 10,
+   "sec_per_batch": 2.476126865018159,
+   "images_per_s": 201.92826428395992,
+   "ms_per_image": 4.952253730036318,
+   "peak_mem_GiB": 4.096528053283691
+  },
+  {
+   "batch": 1000,
+   "solver": "ddim",
+   "nfe": 10,
+   "sec_per_batch": 4.9799450864084065,
+   "images_per_s": 200.805427097834,
+   "ms_per_image": 4.9799450864084065,
+   "peak_mem_GiB": 8.292841911315918
+  },
+  {
+   "batch": 1000,
+   "solver": "dpmpp2m",
+   "nfe": 10,
+   "sec_per_batch": 5.008657269179821,
+   "images_per_s": 199.65430778292247,
+   "ms_per_image": 5.008657269179821,
+   "peak_mem_GiB": 8.292841911315918
+  }
+ ],
+ "precision": {
+  "fp32/ddim": {
+   "images_per_s": 204.10898540572038,
+   "peak_mem_GiB": 4.096531867980957
+  },
+  "fp32/dpmpp2m": {
+   "images_per_s": 203.3983720449613,
+   "peak_mem_GiB": 4.1022539138793945
+  },
+  "tf32/ddim": {
+   "images_per_s": 609.0466448551189,
+   "peak_mem_GiB": 4.107975959777832,
+   "rmse_vs_fp32": 0.0008121770224533975,
+   "max_abs_vs_fp32": 0.03369617462158203,
+   "uint8_frac_changed": 0.08109830729166667
+  },
+  "tf32/dpmpp2m": {
+   "images_per_s": 610.2094212967105,
+   "peak_mem_GiB": 4.1136980056762695,
+   "rmse_vs_fp32": 0.0005624028854072094,
+   "max_abs_vs_fp32": 0.03884906321763992,
+   "uint8_frac_changed": 0.045447265625
+  },
+  "bf16/ddim": {
+   "images_per_s": 640.5166136289951,
+   "peak_mem_GiB": 3.335679054260254,
+   "rmse_vs_fp32": 0.015838587656617165,
+   "max_abs_vs_fp32": 0.33311787247657776,
+   "uint8_frac_changed": 0.7726861979166667
+  },
+  "bf16/dpmpp2m": {
+   "images_per_s": 623.198312848894,
+   "peak_mem_GiB": 3.3419599533081055,
+   "rmse_vs_fp32": 0.010053431615233421,
+   "max_abs_vs_fp32": 0.5310665369033813,
+   "uint8_frac_changed": 0.559166015625
+  },
+  "ddim_vs_2m_fp32_rmse": 0.1628926396369934
+ },
+ "inception": {
+  "images": 5000,
+  "seconds": 3.5216732211411,
+  "images_per_s": 1419.7796575742168
+ },
+ "frechet_cpu_seconds": 34.263120671734214
+}

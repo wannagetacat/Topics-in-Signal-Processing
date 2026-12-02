@@ -1,0 +1,61 @@
+{
+ "time": {
+  "utc": "2026-12-02T16:01:43+00:00",
+  "kst": "2026-12-03T01:01:43+09:00"
+ },
+ "measured_on": "NVIDIA H100 NVL",
+ "dtype": "fp32 (TF32 off)",
+ "chosen_batch": 500,
+ "measured_2m_images_per_s_at_10nfe": 201.92826428395992,
+ "derived_unet_image_evals_per_s": 2019.2826428395992,
+ "inception_images_per_s": 1419.7796575742168,
+ "frechet_cpu_s": 34.263120671734214,
+ "stages": {
+  "B_calibration_validation": {
+   "images": 0,
+   "image_evaluations": 195584,
+   "gen_device_h": 0.02690504426487287,
+   "feature_device_h": 0.0,
+   "frechet_cpu_h": 0.0,
+   "total_device_h_excl_overhead": 0.02690504426487287
+  },
+  "C_screening_54_cells_5k": {
+   "images": 270000,
+   "image_evaluations": 3150000,
+   "gen_device_h": 0.43332220137817784,
+   "feature_device_h": 0.0528250983171165,
+   "frechet_cpu_h": 0.5139468100760132,
+   "total_device_h_excl_overhead": 0.48614729969529435
+  },
+  "D_confirmation_4x50k": {
+   "images": 200000,
+   "image_evaluations": 2000000,
+   "gen_device_h": 0.2751252072242399,
+   "feature_device_h": 0.039129702457123335,
+   "frechet_cpu_h": 0.03807013407970468,
+   "total_device_h_excl_overhead": 0.3142549096813632
+  },
+  "E_reverse_ablation_3x5k": {
+   "images": 15000,
+   "image_evaluations": 150000,
+   "gen_device_h": 0.020634390541817992,
+   "feature_device_h": 0.0029347276842842497,
+   "frechet_cpu_h": 0.028552600559778513,
+   "total_device_h_excl_overhead": 0.02356911822610224
+  },
+  "R_reproduction_rows_50k": {
+   "images": 150000,
+   "image_evaluations": 2000000,
+   "gen_device_h": 0.2751252072242399,
+   "feature_device_h": 0.0293472768428425,
+   "frechet_cpu_h": 0.028552600559778513,
+   "total_device_h_excl_overhead": 0.3044724840670824
+  }
+ },
+ "overhead_note": "Projection excludes process start-up, model loading, CPU image handling and idle time; a 2x safety factor is applied in 'projected_total_device_h_with_2x_safety'.",
+ "ledger_device_h_before_plan": 0.11051,
+ "budget_device_h": 10,
+ "stop_exploration_at": 8,
+ "projected_total_device_h": 1.1553488559347151,
+ "projected_total_device_h_with_2x_safety": 2.3106977118694303
+}

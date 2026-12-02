@@ -1,0 +1,7 @@
+{
+ "ddim_vs_dpmsolver1": {
+  "max_abs": 7.1302056312561035e-06,
+  "rms": 7.459756830030528e-07,
+  "noise_vs_data_form_max_abs": 1.0013580322265625e-05
+ }
+}

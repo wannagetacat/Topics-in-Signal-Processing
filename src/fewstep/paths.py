@@ -22,6 +22,15 @@ def add_upstream():
     p = str(UPSTREAM)
     if p not in sys.path:
         sys.path.insert(0, p)
+    # Upstream runners/diffusion.py has an unused `from tkinter import E`; headless servers often lack Tk.
+    # Provide an inert stub instead of editing the pinned upstream file.
+    try:
+        import tkinter  # noqa: F401
+    except ImportError:
+        import types
+        stub = types.ModuleType("tkinter")
+        stub.E = "e"
+        sys.modules["tkinter"] = stub
 
 
 def rel(p) -> str:

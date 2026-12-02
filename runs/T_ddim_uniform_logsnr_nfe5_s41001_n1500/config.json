@@ -1,0 +1,55 @@
+{
+ "config_hash": "6dbcad9756993c62",
+ "cell": {
+  "stage": "T",
+  "solver": "ddim",
+  "grid": "uniform_logsnr",
+  "nfe": 5,
+  "seed": 41001,
+  "n": 1500,
+  "run_id": "T_ddim_uniform_logsnr_nfe5_s41001_n1500"
+ },
+ "solver": {
+  "name": "ddim",
+  "algorithm_type": "dpmsolver",
+  "order": 1,
+  "solver_type": "dpmsolver",
+  "lower_order_final": true,
+  "denoise_to_zero": false
+ },
+ "grid": {
+  "name": "uniform_logsnr",
+  "nfe": 5,
+  "t": [
+   1.0,
+   0.7858185768127441,
+   0.4931204319000244,
+   0.13904662430286407,
+   0.01780463010072708,
+   0.0010000000474974513
+  ],
+  "sha256_16": "e1f831594de6352c"
+ },
+ "t_start": 1.0,
+ "t_end": 0.001,
+ "denoise_to_zero": false,
+ "dynamic_thresholding": false,
+ "guidance": null,
+ "batch_size": 500,
+ "chunk": 1000,
+ "numerics": {
+  "dtype_mode": "fp32",
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": false,
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": true
+ },
+ "noise": "fewstep.noise.indexed_noise(seed, ids) numpy PCG64(SeedSequence([seed, id//1000]))",
+ "image_ids": [
+  0,
+  1500
+ ],
+ "checkpoint_md5": "1fa350b952534ae442b1d5235cce5cd3",
+ "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+ "output": "uint8 via clamp((x+1)/2)*255+0.5 (official inverse_data_transform + save_image)"
+}

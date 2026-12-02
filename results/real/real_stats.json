@@ -1,0 +1,50 @@
+{
+ "time": {
+  "utc": "2026-12-02T15:55:48+00:00",
+  "kst": "2026-12-03T00:55:48+09:00"
+ },
+ "env": {
+  "python": "3.10.12",
+  "torch": "2.5.1+cu124",
+  "cuda_runtime": "12.4",
+  "cudnn": 90100,
+  "platform": "Linux-6.8.0-1028-intel-x86_64-with-glibc2.35",
+  "upstream_commit": "52bc3fbcd5de56d60917b826b15d2b69460fc2fa",
+  "code_commit": "a81fe8dd8a1414e4fa2a78c6dc7062aba8d7f392",
+  "code_dirty": true,
+  "gpu_name": "NVIDIA H100 NVL",
+  "gpu_mem_GiB": 93.1,
+  "visible_devices": "1",
+  "driver": "580.159.03"
+ },
+ "source": "hf:uoft-cs/cifar10 train parquet",
+ "n": 50000,
+ "label_counts": [
+  5000,
+  5000,
+  5000,
+  5000,
+  5000,
+  5000,
+  5000,
+  5000,
+  5000,
+  5000
+ ],
+ "official_stats": {
+  "path": "data/fid_stats/fid_stats_cifar10_train_pytorch.npz",
+  "sha256": "02c0680dbb660fd38f2969718bb2cf2d438e7829c2a4d8d2de6eb95785380bb3",
+  "gdrive_id": "1uSsoRN1aaVk3WGUGTUu30pR0Nw9-3qLA"
+ },
+ "inception_weights": "pt_inception-2015-12-05-6726825d.pth (sha256 6726825d0af5f729cebd5821db510b11b1cfad8faad88a03f1befd49fb9129b2)",
+ "fid_ours_train50k_vs_official_stats": 2.234571638837224e-08,
+ "max_abs_mu_diff": 1.8048858829722292e-06,
+ "fid5k_real_subset_vs_official": 4.847589764901443,
+ "feature_seconds_50k": 36.04780706483871,
+ "frechet_cpu_seconds": 27.393142990767956,
+ "pr_real_subset": {
+  "seed": 0,
+  "n": 5000,
+  "file": "results/real/pr_real_subset_ids.npy"
+ }
+}

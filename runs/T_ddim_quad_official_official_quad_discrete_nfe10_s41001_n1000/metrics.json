@@ -1,0 +1,29 @@
+{
+ "run_id": "T_ddim_quad_official_official_quad_discrete_nfe10_s41001_n1000",
+ "cell": {
+  "stage": "T",
+  "solver": "ddim_quad_official",
+  "grid": "official_quad_discrete",
+  "nfe": 10,
+  "seed": 41001,
+  "n": 1000,
+  "run_id": "T_ddim_quad_official_official_quad_discrete_nfe10_s41001_n1000"
+ },
+ "n_generated": 1000,
+ "fid": 42.929033430855554,
+ "fid_label": "FID-1k",
+ "fid_reference": "official fid_stats_cifar10_train_pytorch.npz (CIFAR-10 train 50k)",
+ "evaluator": "pytorch-fid 0.3.0 InceptionV3 pool3 (pt_inception-2015-12-05), bilinear resize to 299",
+ "kid": 0.014495678947853365,
+ "kid_subset_sd": 0.0009087488631987853,
+ "kid_setup": "poly kernel deg3, 100 subsets x 1000, vs real train 50k feats",
+ "precision_k3": 0.6660000085830688,
+ "recall_k3": 0.58160001039505,
+ "pr_setup": "k=3, Inception pool3 features, generated ids 0-4999 vs fixed real 5k subset (seed 0)",
+ "feature_wall_s": 0.6682593375444412,
+ "frechet_cpu_s": 19.254801746457815,
+ "evaluated_at": {
+  "utc": "2026-12-02T16:09:17+00:00",
+  "kst": "2026-12-03T01:09:17+09:00"
+ }
+}

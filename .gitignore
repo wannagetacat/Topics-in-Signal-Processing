@@ -7,12 +7,13 @@ data/
 runs/**/images*.npz
 runs/**/chunk_*.npz
 runs/**/*.npy
+!runs/**/vis_ids0-15_uint8.npy
 results/**/*.npy
+!results/calibration/defect_per_image.npy
 results/**/*.npz
 logs/
 third_party/dpm-solver/
-references/papers/*.pdf
-references/papers/*.txt
+references/
 report/build/
 *.tmp
 runs/**/gen_stats.npz

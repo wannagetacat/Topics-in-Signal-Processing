@@ -78,20 +78,29 @@ for re-evaluation without re-sampling.
 ```bash
 python scripts/aggregate.py     # results/all_runs.csv, summary_stageC.csv, paired_*.csv, summary.json
 python scripts/fid_cpu.py       # optional: adds pytorch-fid scipy-sqrtm FID to every metrics.json (cross-check)
-python scripts/make_tables.py   # report/generated/{macros,tab_repro,tab_main,tab_cost}.tex
+python scripts/make_tables.py   # report/generated/{macros,tab_repro,tab_main,tab_cost}.tex (tab_cost is not used in the 4-page report)
 python scripts/plot.py          # figures/fig1_fid_vs_nfe.pdf, fig2_diagnostics.pdf, fig3_samples.pdf
 cd report && latexmk -pdf main.tex
 ```
 
-| Paper item | Data | Produced by |
-|---|---|---|
-| Table 1 (reproduction) | `runs/R_*`, `runs/D_ddim_uniform_logsnr_*` | `make_tables.py` → `tab_repro.tex` |
-| Table 2 (10-NFE comparison) | `runs/C_*nfe10*`, `runs/E_*`, `runs/C3M_*`, `runs/D_*`, `results/validation/validation.json` | `make_tables.py` → `tab_main.tex` |
-| Table 3 (cost) | `results/calibration/calibration.json`, `results/budget_ledger.csv`, run metas | `make_tables.py` → `tab_cost.tex` |
-| Figure 1 (FID vs NFE) | `results/summary_stageC.csv` (Stage C/E/C3M) | `plot.py` → `fig1_fid_vs_nfe.pdf` |
-| Figure 2 (diagnostics) | `results/calibration/`, `results/grids/`, `results/diagnostics/`, `results/validation/` | `plot.py` → `fig2_diagnostics.pdf` |
-| Figure 3 (samples, ids 0–5 of seed 41001) | `runs/C_*_s41001_*/vis_ids0-15_uint8.npy` | `plot.py` → `fig3_samples.pdf` |
-| All numbers in the text | `report/generated/macros.tex` (`\val{key}`) | `make_tables.py` |
+`scripts/build_report.sh` runs the three table/figure steps, builds the PDF and writes the source zip.
+All saved results needed by these CPU commands are in the repository.
+
+### Reproduction per figure and table
+
+Common setting: CIFAR-10 DDPM EMA checkpoint, t ∈ [1e-3, 1], strict FP32, batch 500, per-image indexed noise
+(the same initial noise for every solver and grid). NFE = counted U-Net calls. G1 = uniform-t, G2 = uniform-λ,
+G3 = calibrated grid, built once by `scripts/calibrate.py` (calibration seed 31001, 128 noises).
+GPU commands regenerate the saved runs. The CPU command redraws the item from them.
+
+| Item | Experimental setting | Seeds (images) | GPU command (regenerate) | CPU command (redraw) |
+|---|---|---|---|---|
+| Fig. 1 (FID-5k vs NFE) | DDIM, 2M × G1/G2/G3 × NFE 5/10/20; reverse-weight ablation (DDIM, 10 NFE); official 3M solver (G2, 10 NFE) | 41001, 41002, 41003 (5k each) | `python scripts/calibrate.py` then `python scripts/sample.py --stage C`, `--stage E`, `--stage C3M` | `python scripts/aggregate.py && python scripts/plot.py` |
+| Fig. 2 (diagnostics) | (a) calibration defect (128 noises) and post-hoc error propagation (32 noises); (b) 10-NFE grids; (c) endpoint MSE to a 256-NFE 2M teacher vs FID-5k | calibration 31001; validation 32001 (256 noises); FID seeds as Fig. 1 | `python scripts/calibrate.py`, `python scripts/validate_grids.py`, `python scripts/diag_propagation.py` | `python scripts/plot.py` |
+| Fig. 3 (samples) | image ids 0–3, every solver × grid × NFE of Fig. 1 | 41001 | `python scripts/sample.py --stage C` | `python scripts/plot.py` |
+| Table 1 (reproduction, FID-50k) | DDIM quadratic steps NFE 10/20 (original DDIM code); DPM-Solver-1 G2 NFE 10/20 (pinned code); paper-era code `8575f52`, Type-2 NFE 10/20 and Type-1 NFE 10 | 51001 (50k) | `python scripts/sample.py --stage R`, `--stage D`, `--stage RV1`, `--stage RV1b` | `python scripts/aggregate.py && python scripts/make_tables.py` |
+| Table 2 (10 NFE) | DDIM, 2M × G1/G2/G3 + ablation + 3M at 10 NFE; FID-5k, paired Δ to G2, precision/recall (k=3), endpoint MSE; FID-50k for G2/G3 | 41001–41003 (5k each); MSE 32001 (256); FID-50k 51001 (50k) | as Fig. 1, plus `python scripts/validate_grids.py` and `python scripts/sample.py --stage D` | `python scripts/aggregate.py && python scripts/make_tables.py` |
+| Numbers in the text | all of the above | — | — | `python scripts/make_tables.py` (`report/generated/macros.tex`) |
 
 ## 4. Protocol in one paragraph
 
@@ -124,7 +133,7 @@ scripts/       setup_env.sh download.py smoke.py run_tests.py real_stats.py pilo
 tests/         test_official_equivalence.py
 results/       all JSON/CSV results, grids, ledger, frozen protocol, reproduction_target.json
 runs/          per-cell configs, metas, metrics, statistics, sample strips
-figures/ report/ deliverables/ references/ (hand-off package, lecture excerpts, official snapshot, papers)
+figures/ report/ deliverables/
 ```
 
 ## 7. Licences and attribution

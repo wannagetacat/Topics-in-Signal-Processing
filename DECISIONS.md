@@ -8,7 +8,7 @@ Chronological log of protocol and implementation decisions (KST). Each entry: de
   torch 2.5.1+cu124. Lock file: `requirements.lock.txt`. Server: 2x NVIDIA H100 NVL (94 GB), driver 580.159.03, no
   job scheduler, internet available, TeX Live + Poppler present. No other user jobs were running on the GPUs.
 - **D2. Upstream pinned.** `third_party/dpm-solver` = LuChengTHU/dpm-solver @ `52bc3fbcd5de56d60917b826b15d2b69460fc2fa`
-  (MIT licence kept). SHA-256 of README / cifar10.yml / ckpt_util.py / sample.sh equal the hand-off snapshot.
+  (MIT licence kept). SHA-256 of README / cifar10.yml / ckpt_util.py / sample.sh equal the snapshot inspected before set-up.
   Upstream files are **not modified**. Two environment shims instead:
   (a) `runners/diffusion.py` contains an unused `from tkinter import E`; the server has no Tk, so `fewstep.paths`
   inserts an inert `tkinter` stub module when Tk is missing; (b) `lmdb` installed because upstream `datasets/` imports it.
@@ -37,7 +37,7 @@ Chronological log of protocol and implementation decisions (KST). Each entry: de
   FP32 ~202 img/s; TF32 ~610 img/s (RMSE vs FP32 8e-4, 8% of uint8 pixels change); BF16 autocast ~630 img/s
   (RMSE 1.6e-2, 77% of pixels change). Since the full plan fits the budget in FP32 (projection 1.2 device-h, 2.3 with 2x
   safety), we keep the original precision to avoid a confound.
-- **D11. Batch size = 500** (throughput plateau: 128 -> 189, 250 -> 194, 500 -> 202, 1000 -> 200 img/s). The hand-off
+- **D11. Batch size = 500** (throughput plateau: 128 -> 189, 250 -> 194, 500 -> 202, 1000 -> 200 img/s). The initial plan
   suggested 16-128; on a 94 GB H100 larger batches were measured as well and 500 chosen. Noise is indexed per image,
   so batch size cannot change samples.
 - **D12. Indexed noise.** Image `i` of seed `s`: numpy PCG64(SeedSequence([s, i//1000])) chunk of 1000 standard normals
@@ -65,7 +65,7 @@ Chronological log of protocol and implementation decisions (KST). Each entry: de
 
 ## Reproduction target
 
-- **D17. Paper rows (verified in the arXiv v3 PDF, `references/papers/`):** DPM-Solver (Lu et al., NeurIPS 2022),
+- **D17. Paper rows (verified in the arXiv v3 PDF):** DPM-Solver (Lu et al., NeurIPS 2022),
   App. E.5 Table 4, CIFAR-10 discrete DDPM [Ho et al.] linear schedule, **DDIM with quadratic time steps** (code of Song et
   al.), FID with 50K samples: 13.58 (NFE 10), 6.94 (NFE 20). This setting is reproducible exactly with the official runner's
   `generalized` + `quad` path (same checkpoint, η=0). Table 6 row "DPM-Solver-1, ε=1e-3, Type-2 discrete, uniform λ":

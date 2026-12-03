@@ -11,16 +11,16 @@ coordinated the overall direction of the project. AI was used for coding and for
 addition, the tool ran the GPU experiments according to the author's plan and drafted the proposal, the report and the
 documentation (details below).
 
-**Input given to the tool.** A human-written hand-off package (`references/HANDOFF.txt`, `START_HERE.txt`,
-`experiment_plan.json`) that fixes the topic, hypotheses, calibration rule, seeds, budget and reporting rules, plus the
-lecture excerpts and official code snapshot in `references/`.
+**Input given to the tool.** The author's written experiment plan (topic, hypotheses, calibration rule, seeds, budget
+and reporting rules), course lecture excerpts, and the official DPM-Solver code. The plan and course materials are not
+included in this repository.
 
 **What the tool did.**
 - Environment: surveyed the server, created the venv, cloned the pinned upstream code, downloaded and hash-checked the
   checkpoint, FID statistics and CIFAR-10.
 - Code: wrote all code in `src/`, `scripts/`, `tests/` (custom-grid wrapper around the official sampler, calibration,
   metrics, bookkeeping, plotting, table generation).
-- Experiments: designed the implementation details within the hand-off protocol (decisions logged in `DECISIONS.md`),
+- Experiments: designed the implementation details within the author's plan (decisions logged in `DECISIONS.md`),
   ran all GPU jobs, monitored and fixed one incident (CPU-bound FID computation, see `STATUS.md`).
 - Writing: drafted the proposal, the 4-page report, the README, these documents and the Korean summary. The experimental
   numbers in the report and its tables are generated from result files by `scripts/make_tables.py` (`\val{...}`
@@ -29,7 +29,7 @@ lecture excerpts and official code snapshot in `references/`.
   parameter count, the "within 0.15" in the abstract, and the λ thresholds of the amplification ranges.
 - Post-hoc analysis: after Stage D showed a reproduction gap, the tool proposed and ran the extra paper-era code runs
   `RV1`/`RV1b` (DECISIONS D18, D21, D22). They are labelled as post hoc in the report.
-- Literature: extracted the reproduction targets from the DPM-Solver paper PDF (`references/papers/`, Tables 4 and 6)
+- Literature: extracted the reproduction targets from the DPM-Solver paper PDF (Tables 4 and 6)
   and bibliographic data from arXiv/PMLR pages. Wording about related work (AYS, EDM) is based on abstracts. The
   full AYS paper was **not** read by the tool.
 

@@ -1,6 +1,6 @@
 # 한국어 요약 — CIFAR-10 few-step diffusion sampling: calibration 기반 시간 격자 연구
 
-*저자 정보(이름·학번)는 제공되지 않아 익명으로 작성함. 모든 수치는 `results/`의 결과 파일에서 생성됨.*
+*저자: 김시현 (학번 2026-25433). 모든 수치는 `results/`의 결과 파일에서 생성됨.*
 
 ## 무엇을 했나
 - **모델·코드**: 공식 CIFAR-10 DDPM EMA 체크포인트(MD5 일치, 35.7M 파라미터)와 공식 DPM-Solver 예제 코드
@@ -44,7 +44,7 @@ Precision/recall은 VGG가 아닌 Inception feature 기반. G3의 이득이 왜 
 denoising jump처럼 작동한다"는 설명은 가설일 뿐임.
 
 ## 사용자가 직접 해야 할 일
-- 보고서/제안서에 저자 이름·학번 기입(현재 "Anonymous author"). 강의 규정에 맞는 AI 사용 고지 확인.
+- 강의 규정에 맞는 AI 사용 고지 확인(이름·학번은 보고서와 제안서에 반영됨).
 - eTL 제출(이 작업에서는 어떤 외부 업로드나 제출도 하지 않음).
 
 ## 경로

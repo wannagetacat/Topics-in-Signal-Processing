@@ -29,7 +29,7 @@ lecture excerpts and official code snapshot in `references/`.
   full AYS paper was **not** read by the tool.
 
 **What a human must check before submission.**
-1. The author name and student ID (deliberately left anonymous), and whether the course wants them on the report.
+1. The author name and student ID (provided by the author on 2026-12-03 and inserted into the report and proposal).
 2. The interpretation in Sections 4–5, especially the hedged explanation of why G3 helps FID.
 3. Citations: titles, venues and years in `report/references.bib`.
 4. That this AI-use statement matches the course policy and how the author actually used the tool.

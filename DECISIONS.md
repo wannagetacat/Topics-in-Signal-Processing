@@ -101,3 +101,7 @@ Chronological log of protocol and implementation decisions (KST). Each entry: de
   (16.69) at 10 NFE. Reported as unexplained (untested possibilities: a different noise draw, undocumented settings
   of the paper's runs, or a different FID pipeline). Because the Table-4 DDIM-quadratic rows of the same paper reproduce
   within 0.15 with our checkpoint and FID pipeline, those two are an unlikely sole cause. No further reproduction runs.
+- **D23. Author metadata (2026-12-03).** The user provided name and student ID; they were inserted into the report and
+  the proposal. This server's pdfLaTeX has no Korean support (no kotex/CJK; lualatex fails to load fonts), so the
+  Hangul name is rendered by `scripts/make_author_name.py` as a vector PDF (WenQuanYi Zen Hei embedded, text extractable)
+  and included inline. Name and ID share one line to keep the report at exactly 4 pages. No affiliation was added.

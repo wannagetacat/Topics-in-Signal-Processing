@@ -34,5 +34,5 @@ GPU stages can be re-run with `python scripts/sample.py --stage <C|E|C3M|D|R|RV1
 chunks with a matching config hash are reused.
 
 ## Left to the user
-Author name and student ID (the report is anonymous), the course AI-use policy check, and the eTL submission. Nothing was
+Author name/ID were added to the report and proposal on 2026-12-03 at the user's request. Still left: the course AI-use policy check and the eTL submission. Nothing was
 uploaded or submitted.

@@ -27,11 +27,11 @@
 We reproduce few-step deterministic sampling of the public CIFAR-10 DDPM with the official DPM-Solver code and test one
 extension: a fixed time grid whose point density follows the \emph{measured local step-doubling error of DDIM} on 128
 separate calibration trajectories, with no extra network calls at sampling time. At an equal, counted number of U-Net calls
-(NFE $\in\{5,10,20\}$; 3 noise seeds $\times$ 5k samples) the calibrated grid gives the lowest FID-5k in all six
-solver/NFE settings, for DDIM and for DPM-Solver++(2M). At 10 NFE: DDIM \val{ddim-unilam-10-fid}$\to$\val{ddim-cal-10-fid},
-2M \val{twom-unilam-10-fid}$\to$\val{twom-cal-10-fid} vs.\ uniform-$\lambda$, and FID-50k agrees. The gain is
+(NFE $\in\{5,10,20\}$; 3 noise seeds $\times$ 5k samples) the calibrated grid has a lower FID-5k than both standard
+grids (uniform-$t$, uniform-$\lambda$) in all six solver/NFE settings, for DDIM and for DPM-Solver++(2M). At 10 NFE: DDIM \val{ddim-unilam-10-fid}$\to$\val{ddim-cal-10-fid},
+2M \val{twom-unilam-10-fid}$\to$\val{twom-cal-10-fid} vs.\ uniform-$\lambda$. FID-50k (one seed) confirms the improvement over uniform-$\lambda$. The gain is
 \emph{not} explained by the heuristic. The calibrated grid moves samples \emph{further} from a 256-step ODE teacher, and a
-pre-registered reverse-weight ablation is as good. Reproduction is partial: the paper's DDIM rows match within
+pre-registered reverse-weight ablation, whose grid is nearly identical, scores slightly lower. Reproduction is partial: the paper's DDIM rows match within
 0.15 FID-50k, but its DPM-Solver-1/uniform-$\lambda$ row does not (\val{repro-gap-lam10} at 10 NFE), even with the
 paper-era code.
 \end{abstract}
@@ -41,8 +41,7 @@ Deterministic samplers integrate the probability-flow ODE of a diffusion model \
 5--20 network evaluations (NFE), quality depends on the solver \citep{lu2022dpmsolver,lu2022dpmsolverpp} and on \emph{where}
 the few time points are placed. Common choices are uniform in $t$ \citep{song2021ddim}, uniform in half-log-SNR
 $\lambda_t=\log\alpha_t-\log\sigma_t$ \citep{lu2022dpmsolver}, polynomial schedules \citep{karras2022edm}, and optimised,
-solver-specific schedules such as Align Your Steps \citep{sabour2024ays}. Schedule optimisation is therefore not new, and we
-neither reproduce AYS nor claim optimality. We ask a narrow, budgeted question: \textbf{at a fixed U-Net call budget, does a
+solver-specific schedules such as Align Your Steps \citep{sabour2024ays}. We neither reproduce AYS nor claim optimality. We ask a narrow, budgeted question: \textbf{at a fixed U-Net call budget, does a
 fixed grid built from a cheap local-error measurement of DDIM beat the standard grids, does it transfer to
 DPM-Solver++(2M), and is it worth its calibration cost?} Hypotheses (fixed before evaluation): \textbf{H1} solver and grid
 change FID at equal NFE, and 2M beats DDIM at low NFE. \textbf{H2} the calibrated grid competes with uniform-$t$ and
@@ -93,7 +92,7 @@ the checkpoint, the FID pipeline and the reference statistics. The DPM-Solver-1/
 \emph{not} reproduce: \val{repro-gap-lam10} at 10 NFE and \val{repro-gap-lam20} at 20 NFE. After seeing this gap we
 added three runs, labelled as post hoc, with the paper-era implementation (continuous VP schedule). They do not close it:
 \val{RV1b-ddimvonet-vonelam-10-fid} (Type-1 time input) and \val{RV1-ddimvone-vonelam-10-fid} (Type-2) at 10 NFE. We
-report the gap as unexplained. It does not affect the comparisons below, which all use one code path and paired noise.
+report the gap as unexplained. It does not affect the paired comparisons below.
 
 \begin{figure}[t]
 \centering
@@ -107,15 +106,16 @@ per-seed $\Delta$FID to G2 (filled: 2M, open: DDIM); below 0 means better than u
 \textbf{Main comparison (Fig.~\ref{fig:fid}, Table~\ref{tab:main}).} \emph{H1 holds.} 2M beats DDIM at every NFE and grid
 (10 NFE, G2: \val{twom-unilam-10-fid} vs.\ \val{ddim-unilam-10-fid}), and the better standard grid depends on the solver:
 uniform-$t$ for DDIM ($\Delta$=\val{ddim-unit-vs-unilam-10-dfid} at 10 NFE) but uniform-$\lambda$ for 2M at 10/20 NFE.
-\emph{H2 is exceeded.} G3 has the lowest FID in all six solver$\times$NFE cells, and the paired difference to G2 has the same
-sign for all 3 seeds in every cell. At 10 NFE: DDIM $\Delta$=\val{ddim-cal-vs-unilam-10-dfid}$\pm$\val{ddim-cal-vs-unilam-10-dfidsd}
+\emph{H2 holds.} G3 has a lower FID than both standard grids G1 and G2 in all six solver$\times$NFE cells, and the
+paired difference to G2 has the same sign for all 3 seeds in every cell. At 10 NFE: DDIM $\Delta$=\val{ddim-cal-vs-unilam-10-dfid}$\pm$\val{ddim-cal-vs-unilam-10-dfidsd}
 (\val{ddim-cal-vs-unilam-10-rel}\%), 2M $\Delta$=\val{twom-cal-vs-unilam-10-dfid}$\pm$\val{twom-cal-vs-unilam-10-dfidsd}
-(\val{twom-cal-vs-unilam-10-rel}\%). The gains shrink at 20 NFE (2M: \val{twom-cal-vs-unilam-20-dfid}). FID-50k keeps the
-ordering (DDIM \val{D-ddim-unilam-10-fid}$\to$\val{D-ddim-cal-10-fid}, 2M \val{D-twom-unilam-10-fid}$\to$\val{D-twom-cal-10-fid}).
-Precision and recall are never lower than with G2 in any of the six cells, so this is not a
-fidelity-for-diversity trade. 2M+G3 at 10 NFE (\val{twom-cal-10-fid})
-is slightly better than the official 3M solver (\val{threem-unilam-10-fid}). The DDIM-calibrated grid therefore \emph{does} transfer to
-2M, refuting that part of H3. However, G3 at 10 NFE does not reach G2 at 20 NFE, so we do not claim an NFE reduction.
+(\val{twom-cal-vs-unilam-10-rel}\%). The gains shrink at 20 NFE (2M: \val{twom-cal-vs-unilam-20-dfid}). At FID-50k, G3
+also improves on G2 (DDIM \val{D-ddim-unilam-10-fid}$\to$\val{D-ddim-cal-10-fid}, 2M \val{D-twom-unilam-10-fid}$\to$\val{D-twom-cal-10-fid}). G3 is
+not the best of every method we ran: the reverse-weight ablation is lower at DDIM 10 NFE (\val{ddim-rev-10-fid} vs.\
+\val{ddim-cal-10-fid}), and the original DDIM code with quadratic steps reaches \val{R-ddimquad-quad-10-fid} FID-50k
+(Table~\ref{tab:repro}) vs.\ \val{D-ddim-cal-10-fid} for DDIM+G3.
+Precision and recall never fall below G2's. 2M+G3 at 10 NFE (\val{twom-cal-10-fid})
+is slightly better than the official 3M solver (\val{threem-unilam-10-fid}). In this setting, the DDIM-calibrated grid also improved 2M. However, G3 at 10 NFE does not reach G2 at 20 NFE, so we do not claim an NFE reduction.
 
 \begin{table}[t]
 \centering\small\setlength{\tabcolsep}{3.6pt}
@@ -134,43 +134,42 @@ $\lambda$. (c) Teacher endpoint MSE vs.\ FID-5k for all solver/grid/NFE cells (f
 \label{fig:diag}
 \end{figure}
 
-\section{Diagnostics: the heuristic is not the reason}
+\section{Diagnostics: the heuristic does not explain the gain}
 \textbf{Local error $\neq$ global error $\neq$ FID.} The defect peaks at mid-noise ($\lambda\approx$\val{defect-peak-lambda})
 and is \val{defect-ratio}$\times$ smaller at the ends, so G3 is dense in the middle and sparse at both ends
 (Fig.~\ref{fig:diag}b). Yet G3 has the \emph{largest} teacher MSE of the three grids at 5 and 10 NFE for both solvers
-(Table~\ref{tab:main}, Fig.~\ref{fig:diag}c). Within a grid, MSE and FID fall together as NFE grows, but across grids at equal
-NFE they rank differently. G3 does not solve the ODE more accurately; it ends where FID scores better. Propagating each
+(Table~\ref{tab:main}, Fig.~\ref{fig:diag}c). Propagating each
 interval's actual DDIM error to the endpoint (post hoc; not used for any grid) shows why the local defect is a poor guide:
 errors made at $\lambda<-1.4$ are amplified \val{amp-noisy-min}--\val{amp-noisy-max}$\times$, while errors at $\lambda>0$
 are amplified only \val{amp-clean-min}--\val{amp-clean-max}$\times$. The global effect therefore peaks at $\lambda\approx$\val{glob-peak-lambda}, not at the
 defect peak.
 
 \textbf{Reverse-weight ablation.} Reversing the weights keeps the 0.2 floor and the near-symmetric, unimodal profile, so the
-10-NFE grid moves by at most \val{rev-maxdr} in $r$. Its FID-5k (\val{ddim-rev-10-fid}$\pm$\val{ddim-rev-10-fidsd}) is no
-worse than G3. The ablation therefore cannot isolate the \emph{position} of large errors. It shows only that the coarse shape
-(dense middle, sparse ends) is what matters at this resolution. One untested explanation: G3's large last step behaves like the
+10-NFE grid moves by at most \val{rev-maxdr} in $r$. Its FID-5k (\val{ddim-rev-10-fid}$\pm$\val{ddim-rev-10-fidsd}) is slightly
+lower than G3's. Because the two grids are nearly the same, this ablation cannot tell whether the \emph{position} of large
+local errors matters. That the coarse shape (dense middle, sparse ends) causes the gain remains a hypothesis. Another untested
+explanation: G3's large last step behaves like the
 final denoising jump that is known to lower CIFAR-10 FID at low NFE. With 32 instead of 128 calibration noises, the 10-NFE grid
 changes by $\le$\val{cal32-maxdr} in $r$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.78\linewidth]{../figures/fig3_samples.pdf}
+\includegraphics[width=0.68\linewidth]{../figures/fig3_samples.pdf}
 \caption{Fixed image ids 0--3 (chosen before running) of seed 41001; the same initial noise in every cell.}
 \label{fig:samples}
 \end{figure}
 
 \textbf{Cost.} Calibration takes \val{cal-evals} U-Net image-evaluations (\val{cal-gpu-s}\,s on one GPU), once. G3 adds no
 calls at sampling time and has the latency of G1/G2 (\val{ddim-ms10} / \val{twom-ms10} ms per image at 10 NFE for DDIM/2M).
-Since online time is identical, there is no time break-even point; the benefit is quality at equal NFE. The whole study
-charged \val{budget-total} of the 10 budgeted device-hours, including tests, pilot, an aborted run and evaluation.
+The whole study
+charged \val{budget-total} of the 10 budgeted device-hours, including tests and evaluation.
 
 \section{Limitations and conclusion}
 FID-5k is biased, and 3 noise seeds do not support strong significance claims. The 50k checks use one noise seed. We study
-one checkpoint and one dataset, and precision/recall use Inception (not VGG) features. G3's advantage is consistent in our
-measurements but \emph{unexplained by its design rationale}. The heuristic does not reduce discretisation error, and its own
-ablation does not separate it from a generic ``mid-dense'' schedule. \textbf{Conclusion.} The DDIM baselines of the paper reproduce; its
+one checkpoint and one dataset, and precision/recall use Inception (not VGG) features. G3's advantage is \emph{unexplained by its design
+rationale}, and its ablation does not separate it from a generic ``mid-dense'' schedule. \textbf{Conclusion.} The DDIM baselines of the paper reproduce; its
 uniform-$\lambda$ DPM-Solver-1 row does not, for reasons we could not identify. A one-off, half-minute calibration gives a fixed grid that consistently
-improves FID at 5--20 NFE for DDIM and DPM-Solver++(2M), but not because it follows the ODE more accurately. Schedules should be
+improves FID over uniform-$t$ and uniform-$\lambda$ at 5--20 NFE for DDIM and DPM-Solver++(2M) in our setting, but not because it follows the ODE more accurately. Schedules should be
 judged by the target metric, not by local error.
 
 \textbf{AI use.} The author chose the topic, planned the experiments, and set and coordinated the overall direction of

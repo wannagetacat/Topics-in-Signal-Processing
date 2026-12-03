@@ -18,3 +18,10 @@ report/build/
 *.tmp
 runs/**/gen_stats.npz
 results/real/*.npz
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
+*.blg
+*.synctex.gz

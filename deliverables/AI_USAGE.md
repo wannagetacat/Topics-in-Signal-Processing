@@ -6,6 +6,11 @@ As the course allows and requires to be declared (L23, slide 30: name the tool, 
 model version as seen by the author was not verified; the session reported the model as "Claude Opus 5.5". It is a
 tool, not an author.
 
+**Division of work (as stated by the author).** The author chose the topic, planned the experiments, and set and
+coordinated the overall direction of the project. AI was used for coding and for producing the tables and figures. In
+addition, the tool ran the GPU experiments according to the author's plan and drafted the proposal, the report and the
+documentation (details below).
+
 **Input given to the tool.** A human-written hand-off package (`references/HANDOFF.txt`, `START_HERE.txt`,
 `experiment_plan.json`) that fixes the topic, hypotheses, calibration rule, seeds, budget and reporting rules, plus the
 lecture excerpts and official code snapshot in `references/`.

@@ -3,4 +3,4 @@ Downloaded 2026-12-03 KST from https://media.neurips.cc/Conferences/NeurIPS2026/
 zip sha256: 82473931e3ef710fcd3f4a8cd4119b9de32e56825f90f9e5a6d55f2d01b817d9
 File header: "last revision: January 2026", \ProvidesPackage{neurips_2026}[2026-01-29 ...]
 Used with the [preprint] option: the default (submission) option prints "Submitted to NeurIPS 2026 ... Do not distribute"
-and [final] prints the NeurIPS track name; neither is true for this course report. [preprint] prints "Preprint."
+and [final] prints the NeurIPS track name; neither is true for this report. [preprint] prints "Preprint."

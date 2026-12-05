@@ -33,6 +33,5 @@ python scripts/fid_cpu.py && scripts/build_report.sh   # tables, figures, report
 GPU stages can be re-run with `python scripts/sample.py --stage <C|E|C3M|D|R|RV1|RV1b>`. This is resumable: completed
 chunks with a matching config hash are reused.
 
-## Left to the user
-Author name/ID were added to the report and proposal on 2026-12-03 at the user's request. Still left: the course AI-use policy check and the eTL submission. Nothing was
-uploaded or submitted.
+## Notes
+Author name and student ID were added to the report and proposal on 2026-12-03 at the author's request.

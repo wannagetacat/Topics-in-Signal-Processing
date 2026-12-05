@@ -47,10 +47,6 @@ denoising jump처럼 작동한다"는 설명은 가설일 뿐임.
 주제 선정, 실험 계획, 전체 방향 설정과 진행 조율은 저자가 했음. AI 코딩 도구(Claude Code)는 코딩과 표·그림 제작에
 사용했고, 계획에 따른 실험 실행과 글 초안 작성도 맡았음.
 
-## 사용자가 직접 해야 할 일
-- AI 사용 고지가 강의 규정 형식에 맞는지 최종 확인(이름·학번과 역할 분담은 반영됨).
-- eTL 제출(이 작업에서는 어떤 외부 업로드나 제출도 하지 않음).
-
 ## 경로
 - 최종 보고서: `deliverables/final_report.pdf`, LaTeX 소스: `report/` 및 `deliverables/final_report_source.zip`
 - 제안서: `deliverables/proposal/proposal.pdf`

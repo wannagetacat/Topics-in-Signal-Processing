@@ -1,6 +1,6 @@
 # Few-Step Diffusion Sampling on CIFAR-10: a calibration-based study of error-aware timestep allocation
 
-Course mini-project (Track C, fast sampling). Author: 김시현 (student ID 2026-25433).
+Course project on fast (few-step) sampling of diffusion models. Author: 김시현 (student ID 2026-25433).
 
 We reproduce few-step deterministic sampling (DDIM and DPM-Solver++(2M)) with the official DPM-Solver code and the
 public CIFAR-10 DDPM checkpoint. The extension builds a fixed time grid from the measured local DDIM step-doubling

@@ -1,6 +1,6 @@
 # Use of generative AI (declaration)
 
-As the course allows and requires to be declared (L23, slide 30: name the tool, say how you used it and what it produced).
+This document states which generative AI tool was used in this project, how it was used, and what it produced.
 
 **Tool.** Claude Code (Anthropic), an agentic coding assistant, run in a terminal session on the GPU server. The exact
 model version as seen by the author was not verified; the session reported the model as "Claude Opus 5.5". It is a
@@ -12,8 +12,8 @@ addition, the tool ran the GPU experiments according to the author's plan and dr
 documentation (details below).
 
 **Input given to the tool.** The author's written experiment plan (topic, hypotheses, calibration rule, seeds, budget
-and reporting rules), course lecture excerpts, and the official DPM-Solver code. The plan and course materials are not
-included in this repository.
+and reporting rules), lecture notes on diffusion models, and the official DPM-Solver code. The plan and lecture notes
+are not included in this repository.
 
 **What the tool did.**
 - Environment: surveyed the server, created the venv, cloned the pinned upstream code, downloaded and hash-checked the
@@ -33,9 +33,7 @@ included in this repository.
   and bibliographic data from arXiv/PMLR pages. Wording about related work (AYS, EDM) is based on abstracts. The
   full AYS paper was **not** read by the tool.
 
-**What a human must check before submission.**
-1. The author name and student ID (provided by the author on 2026-12-03 and inserted into the report and proposal).
-2. The interpretation in Sections 4–5, especially the hedged explanation of why G3 helps FID.
-3. Citations: titles, venues and years in `report/references.bib`.
-4. That this AI-use statement matches the course policy and how the author actually used the tool.
-5. The course rule on whether references may go beyond 4 pages (the report keeps everything within 4 pages).
+**Points that need human judgement.**
+1. The interpretation in Sections 4–5 of the report, especially the hedged explanation of why G3 helps FID.
+2. Citations: titles, venues and years in `report/references.bib`.
+3. That this statement matches how the author actually used the tool.
